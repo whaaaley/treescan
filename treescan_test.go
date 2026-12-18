@@ -1,0 +1,28 @@
+package treescan
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestKidsWalkOneLevel(t *testing.T) {
+	lang := &Language{names: []string{"root", "a", "b"}, named: []bool{true, true, false}}
+	nodes := []Node{{Symbol: 0, Next: 4}, {Symbol: 1, Next: 3}, {Symbol: 2, Next: 3}, {Symbol: 2, Next: 4}}
+	var kids []string
+	for kid := range nodes[0].Kids(nodes, 0) {
+		kids = append(kids, lang.Name(nodes[kid].Symbol))
+	}
+	if !slices.Equal(kids, []string{"a", "b"}) || lang.Symbols() != 3 || !lang.Named(1) || lang.Named(2) {
+		t.Fatalf("kids %q", kids)
+	}
+	for range nodes[0].Kids(nodes, 0) {
+		break
+	}
+	n := testing.AllocsPerRun(10, func() {
+		for range nodes[0].Kids(nodes, 0) {
+		}
+	})
+	if n != 0 {
+		t.Fatalf("Kids allocates %v times", n)
+	}
+}

@@ -1,0 +1,88 @@
+name: Check
+
+# The checks run on their own for a pull request and as the gate release.yaml calls before it tags.
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The checks that need only one platform share one job and one setup, since GitHub bills each job by the started minute.
+  # Each step after the setup runs even when an earlier one failed, so one failure hides no other.
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: scripts/check.sh lint
+
+      - name: Coverage
+        if: ${{ !cancelled() }}
+        run: scripts/check.sh coverage
+
+      - name: Canon rules
+        if: ${{ !cancelled() }}
+        run: scripts/check.sh decisions
+
+      - name: Third-party sources
+        if: ${{ !cancelled() }}
+        run: scripts/check.sh third-party
+
+  # treescan builds and runs on Linux, macOS and Windows, with cgo and without, so each platform builds both and tests.
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build without cgo
+        env:
+          CGO_ENABLED: "0"
+        run: go build ./...
+
+      - name: Build with cgo
+        env:
+          CGO_ENABLED: "1"
+        run: go build ./...
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: go test ./...
+
+      - name: Test without cgo
+        if: ${{ !cancelled() }}
+        env:
+          CGO_ENABLED: "0"
+        run: go test ./...

@@ -1,0 +1,77 @@
+//go:build cgo
+
+package treescan
+
+import (
+	"testing"
+
+	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
+)
+
+var goLanguage = Load(golang.Language())
+
+func TestScanHandsBackMarkedSubtrees(t *testing.T) {
+	if !Available {
+		t.Fatal("cgo build reports no tree-sitter")
+	}
+	lang := goLanguage
+	roots := make([]bool, lang.Symbols())
+	descend := make([]bool, lang.Symbols())
+	for sym := range lang.Symbols() {
+		name := lang.Name(uint16(sym))
+		roots[sym] = name == "call_expression" && lang.Named(uint16(sym))
+		descend[sym] = name != "interpreted_string_literal"
+	}
+	p := NewParser(lang)
+	defer p.Close()
+	source := []byte("package p\nvar x = f(g(1), \"h(2)\")\n")
+	nodes, ok := p.Scan(source, roots, descend)
+	if !ok {
+		t.Fatal("did not parse")
+	}
+	var calls []string
+	for at := 0; at < len(nodes); at = int(nodes[at].Next) {
+		calls = append(calls, string(source[nodes[at].Start:nodes[at].End]))
+	}
+	if len(calls) != 2 || calls[0] != `f(g(1), "h(2)")` || calls[1] != "g(1)" {
+		t.Fatalf("calls %q", calls)
+	}
+	if nodes, ok := p.Scan([]byte("package p\n"), roots, descend); !ok || nodes != nil {
+		t.Fatalf("no calls: %v %v", nodes, ok)
+	}
+	if nodes, ok := p.Scan(nil, roots, descend); !ok || nodes != nil {
+		t.Fatal("an empty source is an empty Go file")
+	}
+}
+
+func TestScratchCopiesTheWholeTree(t *testing.T) {
+	source := []byte("package p\nvar x = f(1)\n")
+	nodes, ok := goLanguage.Scratch(source)
+	if !ok || goLanguage.Name(nodes[0].Symbol) != "source_file" || int(nodes[0].Next) != len(nodes) {
+		t.Fatalf("scratch: %v %v", ok, nodes)
+	}
+	if _, ok := goLanguage.Scratch([]byte("package p\nfunc (")); ok {
+		t.Fatal("a broken source parsed")
+	}
+	if n := testing.AllocsPerRun(20, func() { goLanguage.Scratch(source) }); n != 1 {
+		t.Fatalf("Scratch allocates %v times, want 1 for its copy", n)
+	}
+	found := false
+	for sym := range goLanguage.Symbols() {
+		found = found || goLanguage.Name(uint16(sym)) == "call_expression" && goLanguage.Named(uint16(sym))
+	}
+	if !found {
+		t.Fatal("call_expression is not a named symbol")
+	}
+}
+
+func scanCase() (*Parser, []byte, []bool, []bool) {
+	lang := goLanguage
+	roots := make([]bool, lang.Symbols())
+	descend := make([]bool, lang.Symbols())
+	for sym := range lang.Symbols() {
+		roots[sym] = lang.Name(uint16(sym)) == "call_expression"
+		descend[sym] = true
+	}
+	return NewParser(lang), []byte("package p\nvar x = f(g(1))\n"), roots, descend
+}

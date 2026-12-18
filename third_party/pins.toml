@@ -1,0 +1,4 @@
+# The C sources treescan compiles, one pin per line.
+# scripts/third-party.sh writes them, checking each crate against its sha256.
+
+tree-sitter = { repo = "https://github.com/tree-sitter/tree-sitter", tag = "v0.27.2", version = "0.27.2", commit = "3fb7be49145acfb07e33b61ed5689e2b6771b2e9", crate = "tree-sitter", sha256 = "37b2bed8f39a73439f3b0b7ed8f452be5d2911b5e9da69d352ef113bb7448fb8", paths = "LICENSE include src" }

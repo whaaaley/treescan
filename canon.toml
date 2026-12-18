@@ -1,0 +1,433 @@
+version = 4
+ignore = [".git/**", "PLAN.md", "TODO.md"]
+uses = []
+
+[keys]
+"code.language" = { scope = "project" }
+
+# Patterns
+
+[patterns.script-head]
+regex = '\A#!/usr/bin/env bash\nset -euo pipefail\n'
+hits = ["#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\n"]
+misses = ["#!/bin/sh\nset -e\n", "#!/usr/bin/env bash\n# note\nset -euo pipefail\n"]
+
+[patterns.shell-case]
+regex = '(?m)^\s*case .* in$'
+hits = ["  case \"${1:-}\" in\n"]
+misses = ["# in case of failure\n"]
+
+[patterns.shell-upper-variable]
+regex = '(?m)^\s*(local |export )?[A-Z][A-Z0-9_]*='
+hits = ["SERIES=v0.1\n", "  export TAG=x\n"]
+misses = ["series=v0.1\n", "echo \"tag=$tag\" >> \"$GITHUB_OUTPUT\"\n"]
+
+[patterns.inline-func-literal]
+regex = 'func\([^)]*\)[^{]*\{[^}]*\}\)'
+hits = ["sort.Slice(xs, func(i, j int) bool { return xs[i] < xs[j] })\n"]
+misses = ["func f() {}\n", "go func() { work() }\n"]
+
+[patterns.comment-not-url]
+regex = '(^|[^:/"`])//($|[^ g\n]|g($|[^o])|go($|[^:])| ($|[^h])| h($|[^t])| ht($|[^t])| htt($|[^p])| http($|[^s:])| https($|[^:]))'
+hits = ["x := 1 // explain\n", "//nolint\n", "// http.Get call\n", "\n//\nfunc f() {}\n"]
+misses = ["x := 1 // https://github.com/golang/go/issues/1\n", "//go:build linux\n", "u := \"https://example.com\"\n"]
+
+[patterns.claims-table-array]
+regex = '^\[\[rule\.(claims|rules|sync)\]\]'
+hits = ["[[rule]]\n[[rule.claims]]\nop = \"contains\"\n", "[[rule.sync]]\n"]
+misses = ["[[rule]]\nclaims = [{ op = \"contains\", value = \"x\" }]\n"]
+
+[patterns.one-line-why]
+regex = '^why = "([^"]|"($|[^"]))'
+hits = ["why = \"one line\"\n", "why = \"\"x\n"]
+misses = ["why = \"\"\"\nreason\n\"\"\"\n"]
+
+[patterns.rule-without-heading]
+regex = '\A[^#]*\[\[rule\]\]'
+hits = ["version = 3\n\n[[rule]]\n"]
+misses = ["# Docs\n\n[[rule]]\n"]
+
+[patterns.older-format]
+regex = '(?i)\bolder[ ](canon|decide|version|format)'
+hits = ["skip older canon files\n", "reads an Older Format\n"]
+misses = ["older files are listed first\n"]
+
+[patterns.previous-format]
+regex = '(?i)previous[ ](canon|decide|version|format)'
+hits = ["the previous version of the file\n"]
+misses = ["previous rule wins\n"]
+
+[patterns.legacy]
+regex = '(?i)legacy'
+hits = ["legacy fields\n", "LegacyKey\n"]
+misses = ["legal paths only\n"]
+
+[patterns.backwards-compat]
+regex = '(?i)backwards?[ -]compat'
+hits = ["backwards compat shim\n", "backward-compatible reader\n"]
+misses = ["keep it compact\n"]
+
+[patterns.deprecated]
+regex = '(?i)deprecat'
+hits = ["deprecated field\n", "Deprecation warning\n"]
+misses = ["depends on x\n"]
+
+[patterns.no-longer]
+regex = '(?i)no longer (written|used|supported)'
+hits = ["no longer used\n", "no longer supported here\n"]
+misses = ["no longer than 80 columns\n"]
+
+[patterns.is-replaced-by]
+regex = '(?i)is replaced by'
+hits = ["body is replaced by why\n"]
+misses = ["is replaced in place\n"]
+
+[patterns.version-one]
+regex = '(?i)version 1\b'
+hits = ["version 1\n", "Version 1 files\n"]
+misses = ["version 10\n", "version 3\n"]
+
+[patterns.closed-set-field]
+regex = '[\t(,] ?([Kk]ind|[Oo]p|[Ss]cope|[Ss]ide|[Rr]elation)(, \w+)* +string\b'
+hits = ["func f(kind string) {}\n", "func f(a int, op string) {}\n", "\tRelation string\n", "\trelation  string\n"]
+misses = ["func f(kind Kind) {}\n"]
+
+[patterns.closed-set-compare]
+regex = '\b([Kk]ind|[Oo]p|[Ss]cope|[Ss]ide|[Rr]elation) ?[!=]= ?"'
+hits = ["if kind == \"dir\" {\n", "if Op != \"x\" {\n", "if relation == \"equal\" {\n"]
+misses = ["if kind == Dir {\n"]
+
+[patterns.closed-set-type]
+regex = '^type \w+ (string|u?int(8|16|32|64)?)$'
+hits = ["type Kind string\n", "type Count uint32\n"]
+misses = ["type Pair struct{}\n", "type Names []string\n"]
+# Language and dependencies
+
+[[rule]]
+title = "Go with the standard library and tree-sitter's runtime compiled in one file"
+paths = ["go.mod", "scripts/check.sh", "scan.c"]
+rules = [{ key = "code.language", op = "=", value = "go" }]
+claims = [
+  { op = "contains", value = "module github.com/whaaaley/treescan" },
+  { op = "contains", value = "gofmt -l ." },
+  { op = "contains", value = "go vet ./..." },
+  { op = "contains", value = "#include \"src/lib.c\"" },
+  { op = "not contains", value = "github.com/tree-sitter/go-tree-sitter " },
+  { op = "not contains", value = "gotreesitter" },
+]
+why = """
+treescan is Go, formatted by gofmt and checked by go vet, with no requirement but the grammars its tests parse.
+scan.c includes tree-sitter's runtime source, so the runtime and the walk over its trees compile as one C file and the compiler inlines the runtime's calls.
+On 10,000 parsed Go files that took a check from 0.57 s, with the runtime linked from go-tree-sitter, to 0.38 s, against ast-grep's 0.40 s.
+"""
+
+[[rule.rejected]]
+option = "Link the runtime github.com/tree-sitter/go-tree-sitter compiles"
+why = """
+cgo compiles each package's C on its own, so scan.c could not inline the runtime's calls, and a parse ran about 1.5 times as long.
+"""
+
+[[rule]]
+title = "treescan builds with cgo and without"
+paths = ["treescan_cgo.go", "treescan_nocgo.go", ".github/workflows/check.yaml"]
+claims = [
+  { op = "contains", value = "//go:build cgo" },
+  { op = "contains", value = "//go:build !cgo" },
+  { op = "contains", value = "CGO_ENABLED: \"0\"" },
+]
+why = """
+A program built with CGO_ENABLED=0 still compiles against treescan: Available is false and Scan parses nothing, so the caller can refuse code patterns instead of failing to build.
+CI builds and tests both ways on Linux, macOS and Windows.
+"""
+
+# Copied C
+
+[[rule]]
+title = "third_party holds only the pinned runtime, with its license"
+paths = ["third_party/*", "!third_party/pins.toml", "!third_party/tree-sitter"]
+forbidden = true
+why = """
+go install builds from the module zip, so the runtime's C sits in the module itself, copied from the tree-sitter crate at the version third_party/pins.toml pins.
+scripts/third-party.sh rewrites it after checking the crate's sha256, and scripts/check.sh third-party fails when rewriting it changes anything.
+"""
+
+[[rule]]
+title = "The runtime copy keeps its license"
+paths = ["third_party/tree-sitter/**"]
+exists = ["third_party/tree-sitter/LICENSE"]
+why = """
+tree-sitter is MIT licensed, and its license travels with the copy.
+"""
+
+# Tests and coverage
+
+[[rule]]
+title = "Every Go file has a test beside it"
+paths = ["{name}.go", "!*_test.go", "!*_hot_*.go"]
+exists = ["${name}_test.go"]
+why = """
+treescan is used on trust by other programs, so each file's test travels with it and shows what it promises.
+A hot file for one build, such as treescan_hot_cgo.go, shares treescan_hot_test.go.
+"""
+
+[[rule]]
+title = "Coverage is complete, checked on every pull request"
+paths = ["scripts/check.sh", ".github/workflows/check.yaml"]
+claims = [
+  { op = "contains", value = "coverage: 100.0% of statements" },
+  { op = "contains", value = "scripts/check.sh coverage" },
+]
+why = """
+Every statement is covered, so a change that adds an untested branch fails before it ships.
+"""
+
+# Hot paths
+
+[[rule]]
+title = "Hot-path files avoid obvious allocations"
+paths = ["*_hot.go", "*_hot_*.go", "!*_test.go"]
+kind = "file"
+claims = [
+  { op = "not contains", value = "make(" },
+  { op = "not contains", value = "new(" },
+  { op = "not contains", value = "append(" },
+  { op = "not contains", value = "fmt." },
+  { op = "not contains", value = "[]byte(" },
+  { op = "not matches", pattern = "inline-func-literal" },
+]
+why = """
+Code in a _hot.go file runs once per parsed file or per node a caller reads, so it must not allocate per call.
+These claims ban the allocations visible in the text; the AllocsPerRun test beside it catches the rest, such as values escaping to the heap.
+"""
+
+[[rule]]
+title = "Every hot-path file has an allocation test"
+paths = ["{name}_hot.go", "{name}_hot_{build}.go", "!*_test.go"]
+exists = ["${name}_hot_test.go"]
+why = """
+Text claims cannot see escape analysis, so each hot file carries a testing.AllocsPerRun test that fails when its work allocates.
+"""
+
+[[rule]]
+title = "Every hot-path test tests allocations"
+paths = ["*_hot_test.go"]
+claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
+why = """
+A hot test file that tested nothing would satisfy the rule that each hot file has one.
+"""
+
+# Comments
+
+[[rule]]
+title = "Go code holds no comments but upstream URLs"
+paths = ["**/*.go"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "comment-not-url" }]
+why = """
+What the code does is in its names and tests, and why it is shaped as it is lives in this file, so comments cannot go stale beside the code.
+"""
+
+# Scripts
+
+[[rule]]
+title = "Scripts are .sh files written one way"
+paths = ["scripts/**"]
+claims = [
+  { op = "matches", pattern = "script-head", each = true },
+  { op = "contains", value = "cd \"$(dirname \"$0\")/", each = true },
+  { op = "not matches", pattern = "shell-case" },
+  { op = "not matches", pattern = "shell-upper-variable" },
+]
+why = """
+Every script starts the same way, fails on any error, and runs from the repository root, so each reads like the others.
+"""
+
+[[rule]]
+title = "scripts holds only treescan's own scripts"
+paths = ["scripts/**", "!scripts/check.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+kind = "file"
+forbidden = true
+why = """
+scripts/check.sh runs each check, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
+"""
+
+# Layout
+
+[[rule]]
+title = "Root holds only treescan's allowed folders"
+paths = ["*", "!.github", "!scripts", "!third_party"]
+kind = "dir"
+forbidden = true
+why = """
+The root holds the package's own files, with .github, scripts and third_party beside them.
+"""
+
+[[rule]]
+title = "Root holds only treescan's allowed files"
+paths = ["*", "!*.go", "!scan.c", "!scan.h", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
+kind = "file"
+forbidden = true
+why = """
+The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, rules, docs and license.
+"""
+
+[[rule]]
+title = "The README sets out what treescan is and how it is checked"
+paths = ["README.md"]
+claims = [
+  { op = "contains", value = "## Install" },
+  { op = "contains", value = "## Usage" },
+  { op = "contains", value = "## Performance" },
+  { op = "contains", value = "## Testing instructions" },
+  { op = "contains", value = "## License" },
+]
+why = """
+A reader learns what treescan does, how to use it, why it is fast, and how to run its checks, from one page.
+"""
+
+# What treescan does
+
+[[rule]]
+title = "treescan parses source with tree-sitter's C runtime and hands back flat subtrees"
+paths = ["*.go", "!*_test.go"]
+claims = [
+  { op = "not contains", value = '"os"' },
+  { op = "not contains", value = '"io"' },
+]
+why = """
+A Parser wraps one tree-sitter parser, and Scan parses a source and copies out, in one call into C, each subtree whose root symbol the caller marks, skipping subtrees the caller marks as unable to hold one, as flat nodes that index their own subtree's end.
+Crossing from Go into C once per file keeps a parse as fast as tree-sitter's own; a crossing per node or per allocation cost more than the parse.
+Load reads a grammar's TSLanguage pointer, so any tree-sitter grammar works.
+treescan never reads files or streams itself: the caller hands it the source, so it fits any program that has bytes to parse.
+"""
+
+[[rule.rejected]]
+option = "github.com/odvcencio/gotreesitter, a pure-Go tree-sitter"
+why = """
+It needs no cgo, but on 10,000 parsed files a check peaked at 28 MiB and took 0.48 s against ast-grep's 14 MiB and 0.35 s, mostly from its grammar runtime's package init, its decoded tables and the views it builds per node.
+"""
+
+[[rule.rejected]]
+option = "Walk the tree from Go through tree-sitter's cursor"
+why = """
+Each cursor step is a cgo call, and on 10,000 files the walk took 1.85 s against 0.38 s for the same walk in C.
+"""
+
+[[rule]]
+title = "No legacy handling"
+paths = ["*.go", "!*_test.go"]
+claims = [
+  { op = "not matches", pattern = "older-format" },
+  { op = "not matches", pattern = "previous-format" },
+  { op = "not matches", pattern = "legacy" },
+  { op = "not matches", pattern = "backwards-compat" },
+  { op = "not matches", pattern = "deprecated" },
+  { op = "not matches", pattern = "no-longer" },
+  { op = "not matches", pattern = "is-replaced-by" },
+  { op = "not matches", pattern = "version-one" },
+]
+why = """
+treescan keeps no code that converts, explains or works around what an earlier version did, since breaking changes are fine and every such path is a branch no current input reaches.
+A caller on an older version keeps its tag until it moves to the new API.
+"""
+
+[[rule.rejected]]
+option = "Keep an old function beside its replacement until nobody uses it"
+why = """
+Nobody ever checks when old functions stop being used.
+"""
+
+[[rule]]
+title = "No system calls outside files named for their platform"
+paths = ["*.go", "!*_unix.go", "!*_windows.go", "!*_unix_test.go", "!*_windows_test.go"]
+kind = "file"
+claims = [
+  { op = "not contains", value = '"syscall"' },
+  { op = "not contains", value = '"golang.org/x/sys/' },
+]
+why = """
+treescan calls no system calls; if it ever needs one, it sits behind one file per platform, so the rest builds unchanged on every platform.
+"""
+
+# Types
+
+[[rule]]
+title = "A closed set of states has its own type"
+paths = ["*.go", "!*_test.go", "!types.go"]
+kind = "file"
+claims = [
+  { op = "not matches", pattern = "closed-set-field" },
+  { op = "not matches", pattern = "closed-set-compare" },
+]
+why = """
+A field or parameter that holds one of a fixed set of values gets a named type with a constant per value, so code compares constants and a misspelled value fails to compile instead of never matching.
+"""
+
+[[rule]]
+title = "The package declares its closed sets in types.go"
+paths = ["*.go", "!types.go", "!*_test.go"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "closed-set-type" }]
+why = """
+A named string or integer type with a constant per value is a closed set of states, and every such type sits in types.go with its constants, so a reader finds them all in one place.
+"""
+
+# The rules file
+
+[[rule]]
+title = "canon.toml uses inline check arrays and multi-line whys"
+paths = ["canon.toml"]
+claims = [
+  { op = "not contains", value = "\n[keys." },
+  { op = "not matches", pattern = "claims-table-array" },
+  { op = "contains", value = "\nclaims = [" },
+  { op = "not matches", pattern = "one-line-why" },
+  { op = "contains", value = "\nwhy = \"\"\"\n" },
+]
+why = """
+Each rule keeps its checks together above its why in inline arrays, and every why is a multi-line string, one sentence per line, so an edit to one sentence shows as one changed line.
+"""
+
+[[rule]]
+title = "Turned-down options live in rejected, not as prose in why"
+paths = ["canon.toml"]
+claims = [{ op = "not contains", value = "\nRejected:" }]
+why = """
+Each option a rule turned down lives in its own [[rule.rejected]] table with why it lost, so a reader sees what stands and why each alternative lost.
+"""
+
+[[rule]]
+title = "Rules sit under a category comment"
+paths = ["canon.toml"]
+claims = [{ op = "not matches", pattern = "rule-without-heading" }]
+why = """
+Rules are grouped under # category comments, such as # Hot paths, so a reader finds related rules together.
+"""
+
+# Repository
+
+[[rule]]
+title = "scripts holds only .sh files, in every folder"
+paths = ["scripts/**", "!scripts/**/*.sh"]
+kind = "file"
+forbidden = true
+why = """
+A script's suffix says what runs it.
+"""
+
+[[rule]]
+title = ".github holds only YAML workflows"
+paths = [".github/**", "!.github/workflows/*.yaml"]
+kind = "file"
+forbidden = true
+why = """
+Files under .github/ are .yaml workflows under .github/workflows/, with no .yml duplicates or stray config files.
+"""
+
+[[rule]]
+title = "Every test pins its allocations"
+paths = ["*_test.go"]
+claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
+why = """
+treescan is called in loops by programs not yet written, so how much each function allocates is part of what it promises, and every test file pins it with testing.AllocsPerRun.
+"""
