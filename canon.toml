@@ -244,7 +244,7 @@ Every script starts the same way, fails on any error, and runs from the reposito
 
 [[rule]]
 title = "scripts holds only treescan's own scripts"
-paths = ["scripts/**", "!scripts/check.sh", "!scripts/bench.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+paths = ["scripts/**", "!scripts/check.sh", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
 kind = "file"
 forbidden = true
 why = """

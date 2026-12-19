@@ -38,7 +38,7 @@ go-tree-sitter parses, then walks each tree with its cursor from Go; gotreesitte
 - On one 1.9 MB file, treescan took 0.65 s, against 1.26 s and 0.70 s; its memory, 109.7 MiB, is close to go-tree-sitter's (107.5 MiB), since both hold the same C tree, and under half of gotreesitter's (230.4 MiB).
 
 A scan crosses into C once per file, and its hot paths allocate nothing.
-On the charted source, a file of 40 lines that each name `panic`, `Fatal` and `Print` in a string, `BenchmarkScan`, parse and walk for `call_expression`, takes a median 183,332 ns/op and `BenchmarkParse`, the same parse with nothing to walk, 159,234 ns/op, so the walk takes 13% of a scan, as canon's profile of the same source found; on this machine single runs of five vary from 6% to 20%; both allocate nothing.
+On the charted source, a file of 40 lines that each name `panic`, `Fatal` and `Print` in a string, `BenchmarkScan`, parse and walk for `call_expression`, takes a median 163,567 ns/op and `BenchmarkParse`, the same parse with nothing to walk, 138,197 ns/op, so the walk takes 16% of a scan. `scripts/walk-share.sh` measures this: it runs the two benchmarks in 25 alternating pairs pinned to one core with `taskset`, since unpinned runs of five varied from 6% to 20% on this machine, and three of its runs agree within one point; both allocate nothing.
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`; the competitors live only in `src/bench`, its own Go module, so they never enter treescan's `go.mod`.
 
 ## Project structure
@@ -52,7 +52,7 @@ treescan/
   src/bench/                  the comparison, its own Go module: one runner per library and the harness
   results.json, results.svg   the comparison's medians and chart
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check.sh, bench.sh, third-party.sh and ci/create-release.sh
+  scripts/                    check.sh, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
   .github/workflows/          check.yaml and release.yaml
   canon.toml                  the repository's rules
 ```
