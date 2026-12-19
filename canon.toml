@@ -553,3 +553,11 @@ exists = ["src/bench/go.mod"]
 why = """
 src/bench is its own Go module so the competitors never enter treescan's go.mod, and its go.sum records that module's dependencies.
 """
+
+[[rule]]
+title = ".hooks holds the git hooks shared with canon"
+paths = [".hooks/pre-commit", ".hooks/commit-msg"]
+claims = [{ op = "contains", value = "set -euo pipefail", each = true }]
+why = """
+core.hooksPath points at .hooks, so each commit runs pre-commit, which checks parity with canon and then scripts/check lint, and commit-msg, which checks the message; both are kept identical with canon's through parity.toml.
+"""
