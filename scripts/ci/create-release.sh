@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 series=v0.2
 [ -n "${GITHUB_SHA:-}" ] || { echo "GITHUB_SHA is not set" >&2; exit 1; }
 # A stale chart stops the release before anything is tagged.
-scripts/check.sh chart
+scripts/check chart
 
 prev=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)
 last=$(git tag -l "$series.*" --sort=-version:refname | awk -v prefix="$series." '

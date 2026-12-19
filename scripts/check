@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 # Runs one of treescan's checks, named by the first argument.
 lint() {
-  test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+  [ -z "$(gofmt -l .)" ] || { gofmt -l .; exit 1; }
   go vet ./...
   go run github.com/nishanths/exhaustive/cmd/exhaustive@v0.18.0 ./...
 }
@@ -40,5 +40,5 @@ third-party() {
   git diff --exit-code -- third_party
 }
 
-declare -F "${1:-}" >/dev/null || { echo "usage: scripts/check.sh lint|test|coverage|decisions|third-party|chart" >&2; exit 2; }
+declare -F "${1:-}" >/dev/null || { echo "usage: scripts/check lint|test|coverage|decisions|third-party|chart" >&2; exit 2; }
 "$@"

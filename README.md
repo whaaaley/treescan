@@ -65,24 +65,24 @@ treescan/
   src/bench/                  the comparison, its own Go module: one runner per library and the harness
   results.json, results.svg   the comparison's medians and chart
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check.sh, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
+  scripts/                    check, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
   .github/workflows/          check.yaml and release.yaml
   canon.toml                  the repository's rules
 ```
 
 ## Testing instructions
 
-- `scripts/check.sh lint` checks formatting with `gofmt` and runs `go vet` and exhaustive.
-- `scripts/check.sh test` runs `go test ./...`.
-- `scripts/check.sh coverage` fails when any statement is uncovered.
-- `scripts/check.sh decisions` checks the files against the rules in `canon.toml`.
-- `scripts/check.sh chart` checks that `results.json` measures the newest release tag and its commit.
-- `scripts/check.sh third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
+- `scripts/check lint` checks formatting with `gofmt` and runs `go vet` and exhaustive.
+- `scripts/check test` runs `go test ./...`.
+- `scripts/check coverage` fails when any statement is uncovered.
+- `scripts/check decisions` checks the files against the rules in `canon.toml`.
+- `scripts/check chart` checks that `results.json` measures the newest release tag and its commit.
+- `scripts/check third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
 
 ## Releases
 
 `.github/workflows/release.yaml` runs `scripts/ci/create-release.sh` once the checks pass.
-It runs `scripts/check.sh chart` before tagging, so a stale chart stops the release before any tag exists, and then it tags the next patch release on the very commit the checks ran on.
+It runs `scripts/check chart` before tagging, so a stale chart stops the release before any tag exists, and then it tags the next patch release on the very commit the checks ran on.
 
 ## License
 

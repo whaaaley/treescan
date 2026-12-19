@@ -106,7 +106,7 @@ misses = ["type Pair struct{}\n", "type Names []string\n"]
 
 [[rule]]
 title = "Go with the standard library and tree-sitter's runtime compiled in one file"
-paths = ["go.mod", "scripts/check.sh", "src/scan/scan.c"]
+paths = ["go.mod", "scripts/check", "src/scan/scan.c"]
 rules = [{ key = "code.language", op = "=", value = "go" }]
 claims = [
   { op = "contains", value = "module github.com/whaaaley/treescan" },
@@ -149,7 +149,7 @@ paths = ["third_party/*", "!third_party/pins.toml", "!third_party/tree-sitter"]
 forbidden = true
 why = """
 go install builds from the module zip, so the runtime's C sits in the module itself, copied from the tree-sitter crate at the version third_party/pins.toml pins.
-scripts/third-party.sh rewrites it after checking the crate's sha256, and scripts/check.sh third-party fails when rewriting it changes anything.
+scripts/third-party.sh rewrites it after checking the crate's sha256, and scripts/check third-party fails when rewriting it changes anything.
 """
 
 [[rule]]
@@ -173,10 +173,10 @@ A hot file for one build, such as treescan_hot_cgo.go, shares treescan_hot_test.
 
 [[rule]]
 title = "Coverage is complete, checked on every pull request"
-paths = ["scripts/check.sh", ".github/workflows/check.yaml"]
+paths = ["scripts/check", ".github/workflows/check.yaml"]
 claims = [
   { op = "contains", value = "coverage: 100.0% of statements" },
-  { op = "contains", value = "scripts/check.sh coverage" },
+  { op = "contains", value = "scripts/check coverage" },
 ]
 why = """
 Every statement is covered, so a change that adds an untested branch fails before it ships.
@@ -237,11 +237,11 @@ Every script starts the same way, fails on any error, and runs from the reposito
 
 [[rule]]
 title = "scripts holds only treescan's own scripts"
-paths = ["scripts/**", "!scripts/check.sh", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+paths = ["scripts/**", "!scripts/check", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
 kind = "file"
 forbidden = true
 why = """
-scripts/check.sh runs each check, scripts/bench.sh reruns the comparison, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
+scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
 """
 
 # Layout
