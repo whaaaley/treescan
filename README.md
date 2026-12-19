@@ -36,10 +36,10 @@ go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
 treescan parses and walks in C, and hands back only the calls.
 
-- 10,000 generated Go files: treescan took 0.73 s, go-tree-sitter 1.50 s and gotreesitter 0.86 s.
-  treescan peaked at 8.9 MiB, against 9.8 and 24.1.
-- One 1.9 MB file: treescan took 0.75 s, go-tree-sitter 1.43 s and gotreesitter 0.79 s.
-  treescan's 109.7 MiB is close to go-tree-sitter's 107.5, since both hold the same C tree, and under half of gotreesitter's 230.4.
+- 10,000 generated Go files: treescan took 0.69 s, go-tree-sitter 1.38 s and gotreesitter 0.80 s.
+  treescan peaked at 12.2 MiB, against 12.4 and 26.6.
+- One 1.9 MB file: treescan took 0.65 s, go-tree-sitter 1.30 s and gotreesitter 0.68 s.
+  treescan's 113.4 MiB is close to go-tree-sitter's 111.2, since both hold the same C tree, and under half of gotreesitter's 234.8.
 
 Its hot paths allocate nothing.
 The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Print` inside a string, which the two benchmarks below both read.
