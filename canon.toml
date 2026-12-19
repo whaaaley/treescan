@@ -523,3 +523,11 @@ forbidden = true
 why = """
 Only README.md and SKILL.md are written in capitals, at the root where GitHub and agents look for them, so a capitalized name in docs/ is a document that belongs at the root or a name to fix.
 """
+
+[[rule]]
+title = "Every hot test file holds a benchmark"
+paths = ["src/**/*_hot_test.go"]
+claims = [{ op = "contains", value = "func Benchmark", each = true }]
+why = """
+Each hot file's test holds a benchmark of its hot path beside its allocation test, reporting allocations, so a change to it can be compared with benchstat before and after, as BenchmarkScan and BenchmarkParse split the walk from the parse.
+"""

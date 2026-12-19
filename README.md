@@ -38,6 +38,7 @@ go-tree-sitter parses, then walks each tree with its cursor from Go; gotreesitte
 - On one 1.9 MB file, treescan took 0.65 s, against 1.26 s and 0.70 s; its memory, 109.7 MiB, is close to go-tree-sitter's (107.5 MiB), since both hold the same C tree, and under half of gotreesitter's (230.4 MiB).
 
 A scan crosses into C once per file, and its hot paths allocate nothing.
+On the charted source, a file of 40 lines that each name `panic`, `Fatal` and `Print` in a string, `BenchmarkScan`, parse and walk for `call_expression`, takes a median 183,332 ns/op and `BenchmarkParse`, the same parse with nothing to walk, 159,234 ns/op, so the walk takes 13% of a scan, as canon's profile of the same source found; on this machine single runs of five vary from 6% to 20%; both allocate nothing.
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`; the competitors live only in `src/bench`, its own Go module, so they never enter treescan's `go.mod`.
 
 ## Project structure
