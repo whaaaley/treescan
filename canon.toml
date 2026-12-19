@@ -248,20 +248,20 @@ scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/w
 
 [[rule]]
 title = "Root holds only treescan's allowed folders"
-paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party"]
+paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks"]
 kind = "dir"
 forbidden = true
 why = """
-The root holds the package's own files, with .github, docs, scripts, src and third_party beside them.
+The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), docs, scripts, src and third_party beside them.
 """
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!parity.toml", "!parity.answers.toml"]
 kind = "file"
 forbidden = true
 why = """
-The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, rules, docs and license.
+The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, rules, docs, license, and parity.toml and parity.answers.toml, which compare its shared files with canon's.
 """
 
 [[rule]]

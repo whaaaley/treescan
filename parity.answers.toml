@@ -1,0 +1,78 @@
+version = 1
+
+[comparison]
+[comparison.canon]
+[comparison.canon.files]
+[comparison.canon.files.".github/workflows/check.yaml"]
+
+[[comparison.canon.files.".github/workflows/check.yaml".11c88e9f5b8e]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".29fa7d07db60]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".53d1d226a86f]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".581c293a83cc]]
+why = "treescan runs its lint through scripts/check lint and vendors tree-sitter's runtime, which its third-party step checks."
+verdict = "project"
+behavior = "treescan checks its vendored runtime"
+
+[[comparison.canon.files.".github/workflows/check.yaml".5c4341fc1a35]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".62272626868c]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".cdf04cf6f31f]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".cf64b4b4379f]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/check.yaml".db504c2ecd00]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+[comparison.canon.files.".github/workflows/release.yaml"]
+
+[[comparison.canon.files.".github/workflows/release.yaml".2382fcfc357a]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/release.yaml".33bee111a3e0]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/release.yaml".9c060351bb44]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[comparison.canon.files.".github/workflows/release.yaml".be89db11c0de]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+[comparison.canon.files."scripts/ci/create-release.sh"]
+
+[[comparison.canon.files."scripts/ci/create-release.sh".160523f7f41d]]
+why = "Each repo keeps its own release series, raised by hand when a feature ships."
+verdict = "project"
+behavior = "treescan releases as a Go library"
