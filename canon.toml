@@ -237,11 +237,11 @@ Every script starts the same way, fails on any error, and runs from the reposito
 
 [[rule]]
 title = "scripts holds only treescan's own scripts"
-paths = ["scripts/**", "!scripts/check", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+paths = ["scripts/**", "!scripts/check", "!scripts/loc.sh", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
 kind = "file"
 forbidden = true
 why = """
-scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
+scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/loc.sh charts the lines of code, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
 """
 
 # Layout
@@ -257,7 +257,7 @@ The root holds the package's own files, with .github, .hooks (the git hooks core
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!parity.toml", "!parity.answers.toml"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!parity.toml", "!parity.answers.toml"]
 kind = "file"
 forbidden = true
 why = """

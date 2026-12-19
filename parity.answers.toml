@@ -76,3 +76,9 @@ behavior = "treescan releases as a Go library"
 why = "Each repo keeps its own release series, raised by hand when a feature ships."
 verdict = "project"
 behavior = "treescan releases as a Go library"
+[comparison.canon.files."scripts/loc.sh"]
+
+[[comparison.canon.files."scripts/loc.sh".86390b9d2877]]
+why = "Line 3 is each repo's own settings line: treescan counts its Go and compares no other project."
+verdict = "project"
+behavior = "treescan charts only its own lines"

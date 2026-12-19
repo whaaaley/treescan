@@ -3,5 +3,5 @@ version = 1
 [comparison.canon]
 reference = "../canon"
 swaps = [{ from = "canon", to = "treescan" }]
-include = [".hooks/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "scripts/ci/**", "LICENSE"]
+include = [".hooks/**", "scripts/loc.sh", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "scripts/ci/**", "LICENSE"]
 secrets = [".env", ".env.*", ".dev.vars", ".dev.vars.*", "!*.example"]

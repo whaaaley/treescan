@@ -52,6 +52,10 @@ The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Prin
 Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
 
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, recording in `results.json` the one-minute load before and after the runs.
+
+<img src="results-size.svg" width="100%" alt="Lines of code of treescan">
+
+`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, which come to 692, so the whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
 ## Project structure
@@ -63,9 +67,9 @@ treescan/
   src/scan/                   the package, with a test beside each file
     scan.c, scan.h            the walk, compiled in one file with the runtime
   src/bench/                  the comparison, its own Go module: one runner per library and the harness
-  results.json, results.svg   the comparison's medians and chart
+  results.json, results*.svg  the comparison's medians and chart, and the lines-of-code chart
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
+  scripts/                    check, loc.sh, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
   .github/workflows/          check.yaml and release.yaml
   canon.toml                  the repository's rules
 ```
