@@ -40,3 +40,20 @@ func TestReadLoadReadsALoadAverage(t *testing.T) {
 		t.Fatalf("readLoad allocates %v times", allocs)
 	}
 }
+
+func TestReadLoadFallsBackToSysctlMacLoad(t *testing.T) {
+	originalPath, originalSysctl := loadavgPath, sysctlLoad
+	t.Cleanup(func() { loadavgPath, sysctlLoad = originalPath, originalSysctl })
+	loadavgPath = t.TempDir() + "/absent"
+	sysctlLoad = func() ([]byte, error) { return []byte("{ 1.23 4.56 7.89 }\n"), nil }
+	if got := readLoad(); got != 1.23 {
+		t.Fatalf("readLoad with sysctl output = %v, want 1.23", got)
+	}
+	sysctlLoad = func() ([]byte, error) { return nil, nil }
+	if got := readLoad(); got != 0 {
+		t.Fatalf("readLoad with empty sysctl output = %v, want 0", got)
+	}
+	if allocs := testing.AllocsPerRun(1, func() { readLoad() }); allocs > 6 {
+		t.Fatalf("readLoad allocates %v times", allocs)
+	}
+}

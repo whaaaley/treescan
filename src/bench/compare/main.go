@@ -267,12 +267,21 @@ type load struct {
 	After  float64 `json:"after"`
 }
 
+var loadavgPath = "/proc/loadavg"
+
+var sysctlLoad = func() ([]byte, error) {
+	return exec.Command("sysctl", "-n", "vm.loadavg").Output()
+}
+
 var readLoad = func() float64 {
-	text, err := os.ReadFile("/proc/loadavg")
+	text, err := os.ReadFile(loadavgPath)
 	if err != nil {
-		return 0
+		text, err = sysctlLoad()
+		if err != nil {
+			return 0
+		}
 	}
-	first, _, _ := strings.Cut(string(text), " ")
+	first, _, _ := strings.Cut(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(text)), "{")), " ")
 	value, err := strconv.ParseFloat(first, 64)
 	if err != nil {
 		return 0
