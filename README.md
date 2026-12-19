@@ -1,10 +1,9 @@
 # treescan
 
-treescan parses source with tree-sitter's C runtime and hands back the flat subtrees a caller asks for.
-It crosses into C once per file.
+treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 
-It compiles the runtime in one C file with its own walk over each tree, so the compiler inlines the runtime's calls.
-It reads any grammar's `TSLanguage` pointer, such as the one a grammar's Go module returns from `Language()`.
+It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
+It reads any grammar's `TSLanguage` pointer, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
 
 ## Install
 
@@ -26,7 +25,7 @@ nodes, ok := p.Scan(source, roots, descend)
 ```
 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
-Each `Node` holds its symbol, whether it is named or extra, its byte range, and `Next`, the index just past its own subtree.
+Each `Node` holds its symbol, whether it is named or extra, its byte range, and `Next`, the index just past its own subtree, so a caller can step from one root to the next.
 
 ## Performance
 
@@ -43,15 +42,14 @@ treescan parses and walks in C, and hands back only the calls.
   treescan's 109.7 MiB is close to go-tree-sitter's 107.5, since both hold the same C tree, and under half of gotreesitter's 230.4.
 
 Its hot paths allocate nothing.
-The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Print` in a string.
+The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Print` inside a string, which the two benchmarks below both read.
 
 - `BenchmarkScan` parses it and walks for `call_expression`: a median 163,567 ns/op.
 - `BenchmarkParse` parses it with nothing to walk: 138,197 ns/op.
 - So the walk takes 16% of a scan, and neither benchmark allocates.
 
-`scripts/walk-share.sh` measures this share.
-It runs the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
-Unpinned runs of five varied from 6% to 20% on this machine, while three pinned runs agree within one point.
+`scripts/walk-share.sh` measures this share by running the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
+Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
 
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
@@ -84,8 +82,7 @@ treescan/
 ## Releases
 
 `.github/workflows/release.yaml` runs `scripts/ci/create-release.sh` once the checks pass.
-It runs `scripts/check.sh chart` before tagging, so a stale chart stops the release before a tag exists.
-Then it tags the next patch on the commit the checks ran on.
+It runs `scripts/check.sh chart` before tagging, so a stale chart stops the release before any tag exists, and then it tags the next patch release on the very commit the checks ran on.
 
 ## License
 
