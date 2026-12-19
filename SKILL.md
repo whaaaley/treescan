@@ -10,7 +10,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 ## Load a grammar once
 
 - Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`.
-- Keep the `*Language` for the program's life. `Symbols()` gives the number of symbols, and `Named(symbol)` says whether one is named.
+- Keep the `*Language` for the program's life. `Symbols()` gives the number of symbols, `Name(symbol)` its grammar name, and `Named(symbol)` whether it is named.
 
 ## Scan a file
 
@@ -24,6 +24,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 - A `Node` holds `Symbol`, `Named`, `Extra`, the byte range `Start` to `End`, and `Next`, the index just past its own subtree.
 - `nodes[at].Kids(nodes, at)` yields the index of each direct child.
 - Slice `source[n.Start:n.End]` for a node's text.
+- `lang.Scratch(source)` parses once with a parser the `Language` keeps, and returns a copy of every node of the tree; it serves one-off parses, such as a pattern's own source, and takes a lock, so keep `Scan` for the hot path.
 
 ## Builds without cgo
 
@@ -32,4 +33,4 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Check changes
 
-Run `scripts/check.sh lint`, `test`, `coverage`, `decisions` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`.
+Run `scripts/check.sh lint`, `test`, `coverage`, `decisions`, `chart` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, and `scripts/walk-share.sh` measures the walk's share of a scan.
