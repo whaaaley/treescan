@@ -51,7 +51,7 @@ The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Prin
 `scripts/walk-share.sh` measures this share by running the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
 Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
 
-`scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`.
+`scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, recording in `results.json` the one-minute load before and after the runs.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
 ## Project structure

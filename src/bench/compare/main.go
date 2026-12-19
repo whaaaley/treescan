@@ -42,6 +42,7 @@ type results struct {
 	Arch      string     `json:"arch"`
 	Runs      int        `json:"runs"`
 	Workloads []workload `json:"workloads"`
+	Load      load       `json:"load"`
 }
 
 type library struct {
@@ -79,9 +80,13 @@ func main() {
 	writeWide(wide, 10_000)
 	writeLarge(large, 20_000)
 	out := results{Go: runtime.Version(), Platform: runtime.GOOS, Arch: runtime.GOARCH, Runs: runs}
-	for _, w := range []struct{ name, dir string }{{"10,000 generated Go files", wide}, {"One generated Go file", large}} {
-		out.Workloads = append(out.Workloads, measure(w.name, w.dir, scratch, gnuTime, runs))
-	}
+	out = withLoad(out, readLoad, func() []workload {
+		var all []workload
+		for _, w := range []struct{ name, dir string }{{"10,000 generated Go files", wide}, {"One generated Go file", large}} {
+			all = append(all, measure(w.name, w.dir, scratch, gnuTime, runs))
+		}
+		return all
+	})
 	text, err := json.MarshalIndent(out, "", "  ")
 	must(err)
 	must(os.WriteFile(filepath.Join(os.Args[2], "results.json"), append(text, '\n'), 0o644))
@@ -255,4 +260,29 @@ func must(err error) {
 func fail(message string) {
 	fmt.Fprintln(os.Stderr, message)
 	os.Exit(1)
+}
+
+type load struct {
+	Before float64 `json:"before"`
+	After  float64 `json:"after"`
+}
+
+var readLoad = func() float64 {
+	text, err := os.ReadFile("/proc/loadavg")
+	if err != nil {
+		return 0
+	}
+	first, _, _ := strings.Cut(string(text), " ")
+	value, err := strconv.ParseFloat(first, 64)
+	if err != nil {
+		return 0
+	}
+	return value
+}
+
+func withLoad(out results, read func() float64, measureAll func() []workload) results {
+	before := read()
+	out.Workloads = measureAll()
+	out.Load = load{before, read()}
+	return out
 }
