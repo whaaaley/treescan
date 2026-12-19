@@ -11,18 +11,18 @@
       "rows": [
         {
           "library": "treescan",
-          "version": "v0.2.5",
-          "commit": "c022d0cd09a59720361c13e0a285fe14efee1bc3",
+          "version": "v0.2.6",
+          "commit": "268bb0b0f6b6ae524882653a72ecbed013fa99da",
           "calls": 40000,
           "time": {
-            "min": 466.763,
-            "median": 469.722,
-            "max": 492.998
+            "min": 466.426,
+            "median": 471.983,
+            "max": 497.509
           },
           "memory": {
-            "min": 9.78125,
-            "median": 10.046875,
-            "max": 10.53125
+            "min": 9.609375,
+            "median": 10.15625,
+            "max": 10.640625
           }
         },
         {
@@ -30,14 +30,14 @@
           "version": "v0.25.0",
           "calls": 40000,
           "time": {
-            "min": 920.557,
-            "median": 937.268,
-            "max": 1162.749
+            "min": 927.801,
+            "median": 934.494,
+            "max": 985.559
           },
           "memory": {
-            "min": 10.359375,
-            "median": 10.875,
-            "max": 11.34375
+            "min": 10.390625,
+            "median": 10.8125,
+            "max": 11.125
           }
         },
         {
@@ -45,14 +45,14 @@
           "version": "v0.59.0",
           "calls": 40000,
           "time": {
-            "min": 536.841,
-            "median": 539.558,
-            "max": 576.01
+            "min": 536.462,
+            "median": 538.582,
+            "max": 575.978
           },
           "memory": {
-            "min": 24.609375,
-            "median": 25.140625,
-            "max": 25.859375
+            "min": 24.484375,
+            "median": 25.21875,
+            "max": 25.734375
           }
         }
       ]
@@ -64,17 +64,17 @@
       "rows": [
         {
           "library": "treescan",
-          "version": "v0.2.5",
-          "commit": "c022d0cd09a59720361c13e0a285fe14efee1bc3",
+          "version": "v0.2.6",
+          "commit": "268bb0b0f6b6ae524882653a72ecbed013fa99da",
           "calls": 40000,
           "time": {
-            "min": 309.056,
-            "median": 311.173,
-            "max": 326.897
+            "min": 307.961,
+            "median": 310.411,
+            "max": 313.583
           },
           "memory": {
-            "min": 108.375,
-            "median": 108.453125,
+            "min": 108.34375,
+            "median": 108.4375,
             "max": 108.5625
           }
         },
@@ -83,14 +83,14 @@
           "version": "v0.25.0",
           "calls": 40000,
           "time": {
-            "min": 743.769,
-            "median": 748.846,
-            "max": 775.886
+            "min": 748.291,
+            "median": 750.834,
+            "max": 791.326
           },
           "memory": {
-            "min": 106.171875,
-            "median": 106.578125,
-            "max": 106.859375
+            "min": 106.234375,
+            "median": 106.5,
+            "max": 107.015625
           }
         },
         {
@@ -98,21 +98,21 @@
           "version": "v0.59.0",
           "calls": 40000,
           "time": {
-            "min": 342.056,
-            "median": 345.355,
-            "max": 380.028
+            "min": 343.2,
+            "median": 345.629,
+            "max": 396.545
           },
           "memory": {
-            "min": 235.03125,
-            "median": 235.25,
-            "max": 243.3125
+            "min": 235,
+            "median": 235.265625,
+            "max": 235.40625
           }
         }
       ]
     }
   ],
   "load": {
-    "before": 0,
-    "after": 0
+    "before": 2.69,
+    "after": 2.22
   }
 }
