@@ -59,6 +59,9 @@ func main() {
 	if len(os.Args) != 4 {
 		fail("usage: compare <runs> <output folder> <treescan checkout to build the runners from>")
 	}
+	if err := busy(readLoad(), os.Getenv("BENCH_ANY_LOAD") != ""); err != nil {
+		fail(err.Error())
+	}
 	runs, err := strconv.Atoi(os.Args[1])
 	if err != nil || runs < 1 {
 		fail("compare: runs must be a positive integer")
@@ -294,4 +297,19 @@ func withLoad(out results, read func() float64, measureAll func() []workload) re
 	out.Workloads = measureAll()
 	out.Load = load{before, read()}
 	return out
+}
+
+func maxLoad(goos string, cpus int) float64 {
+	if goos == "darwin" {
+		return float64(cpus) / 2
+	}
+	return 1.5
+}
+
+func busy(load float64, anyLoad bool) error {
+	limit := maxLoad(runtime.GOOS, runtime.NumCPU())
+	if anyLoad || load <= limit {
+		return nil
+	}
+	return fmt.Errorf("compare: the one-minute load is %.2f, above %.1f, so other work would skew the timings; wait for a quiet machine, or set BENCH_ANY_LOAD=1 to run anyway", load, limit)
 }

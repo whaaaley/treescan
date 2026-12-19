@@ -53,6 +53,7 @@ The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Prin
 Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
 
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, recording in `results.json` the one-minute load before and after the runs.
+It refuses to start while that load is above 1.5 on Linux, or above half the cores on macOS, since other work slows each library by a different amount; set `BENCH_ANY_LOAD=1` to run it anyway.
 
 <img src="results-size.svg" width="100%" alt="Lines of code of treescan">
 

@@ -2,6 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -55,5 +58,55 @@ func TestReadLoadFallsBackToSysctlMacLoad(t *testing.T) {
 	}
 	if allocs := testing.AllocsPerRun(1, func() { readLoad() }); allocs > 6 {
 		t.Fatalf("readLoad allocates %v times", allocs)
+	}
+}
+
+func TestRefusesWhenBusy(t *testing.T) {
+	if os.Getenv("COMPARE_BUSY_CHILD") == "1" {
+		readLoad = func() float64 { return 99 }
+		os.Args = []string{"compare", "x", "a", "b"}
+		main()
+		return
+	}
+	run := func(extra string) (int, string, bool) {
+		t.Helper()
+		dir := t.TempDir()
+		cmd := exec.Command(os.Args[0], "-test.run=^TestRefusesWhenBusy$")
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "COMPARE_BUSY_CHILD=1", extra)
+		out, _ := cmd.CombinedOutput()
+		_, err := os.Stat(filepath.Join(dir, "results.json"))
+		return cmd.ProcessState.ExitCode(), string(out), err == nil
+	}
+	code, out, wrote := run("BENCH_ANY_LOAD=")
+	if code != 1 || !strings.Contains(out, "load is 99.00") || wrote {
+		t.Fatalf("busy: exit %d, wrote results %v, output %q", code, wrote, out)
+	}
+}
+
+func TestAnyLoadOverridesBusy(t *testing.T) {
+	if err := busy(99, true); err != nil {
+		t.Fatalf("BENCH_ANY_LOAD=1 still refused: %v", err)
+	}
+	if err := busy(99, false); err == nil {
+		t.Fatal("a load of 99 was not refused")
+	}
+	if err := busy(0, false); err != nil {
+		t.Fatalf("an idle machine was refused: %v", err)
+	}
+	if allocs := testing.AllocsPerRun(10, func() { _ = busy(0, false) }); allocs != 0 {
+		t.Fatalf("busy on an idle machine allocates %v times", allocs)
+	}
+}
+
+func TestMaxLoadAllowsAnIdleMac(t *testing.T) {
+	if got := maxLoad("linux", 12); got != 1.5 {
+		t.Fatalf("linux limit %v, want 1.5", got)
+	}
+	if got := maxLoad("darwin", 8); got != 4 {
+		t.Fatalf("darwin limit %v, want 4", got)
+	}
+	if allocs := testing.AllocsPerRun(10, func() { maxLoad("darwin", 8) }); allocs != 0 {
+		t.Fatalf("maxLoad allocates %v times", allocs)
 	}
 }
