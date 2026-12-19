@@ -1,0 +1,35 @@
+---
+name: treescan
+description: Parse source with tree-sitter from Go through treescan, and read the flat nodes it returns. Use when calling Load, NewParser or Scan, choosing roots and descend symbols, walking nodes with Next and Kids, or diagnosing a Scan that returns nothing.
+---
+
+# treescan
+
+Import `github.com/whaaaley/treescan`. Every call goes through the root package, which re-exports `src/scan`. For the walk over each tree and the benchmark, see the [README](README.md).
+
+## Load a grammar once
+
+- Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`.
+- Keep the `*Language` for the program's life. `Symbols()` gives the number of symbols, and `Named(symbol)` says whether one is named.
+
+## Scan a file
+
+- Make one `Parser` per goroutine with `treescan.NewParser(lang)`, and `defer p.Close()`, since it holds C memory.
+- Build `roots` and `descend` as `[]bool` of length `lang.Symbols()`. Set `roots[s]` for each symbol whose subtrees you want copied out. Set `descend[s]` for each symbol whose subtree can hold a root, so the walk skips every other subtree.
+- `p.Scan(source, roots, descend)` returns the nodes and true. It returns false when the build has no cgo, or when tree-sitter could not parse.
+
+## Read the nodes
+
+- Each root comes back as its own copy, even one nested inside another root. Step from one root to the next with `at = int(nodes[at].Next)`.
+- A `Node` holds `Symbol`, `Named`, `Extra`, the byte range `Start` to `End`, and `Next`, the index just past its own subtree.
+- `nodes[at].Kids(nodes, at)` yields the index of each direct child.
+- Slice `source[n.Start:n.End]` for a node's text.
+
+## Builds without cgo
+
+- treescan still compiles with `CGO_ENABLED=0`: `treescan.Available` is false and `Scan` returns nothing. Check `Available` before relying on results.
+- go-tree-sitter also compiles tree-sitter's C runtime, so it cannot be linked into the same binary as treescan.
+
+## Check changes
+
+Run `scripts/check.sh lint`, `test`, `coverage`, `decisions` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`.

@@ -44,11 +44,12 @@ A scan crosses into C once per file, and its hot paths allocate nothing.
 
 ```text
 treescan/
+  SKILL.md                    agent skill for calling treescan
   treescan.go                 re-exports src/scan at the import path github.com/whaaaley/treescan
   src/scan/                   the package, with a test beside each file
+    scan.c, scan.h            the walk, compiled in one file with the runtime
   src/bench/                  the comparison, its own Go module: one runner per library and the harness
   results.json, results.svg   the comparison's medians and chart
-    scan.c, scan.h            the walk, compiled in one file with the runtime
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
   scripts/                    check.sh, bench.sh, third-party.sh and ci/create-release.sh
   .github/workflows/          check.yaml and release.yaml
