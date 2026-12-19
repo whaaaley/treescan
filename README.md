@@ -34,8 +34,8 @@ Each `Node` holds its symbol, whether it is named or extra, its byte range, and 
 Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go; gotreesitter parses and walks in pure Go; treescan parses and walks in C and hands back only the calls.
 
-- On 10,000 generated Go files, treescan took 0.69 s, against 1.39 s for go-tree-sitter and 0.81 s for gotreesitter, peaking at 9.1 MiB against 9.8 and 24.1.
-- On one 1.9 MB file, treescan took 0.67 s, against 1.36 s and 0.73 s; its memory, 109.7 MiB, is close to go-tree-sitter's (107.4 MiB), since both hold the same C tree, and under half of gotreesitter's (230.4 MiB).
+- On 10,000 generated Go files, treescan took 0.64 s, against 1.30 s for go-tree-sitter and 0.75 s for gotreesitter, peaking at 9.0 MiB against 9.9 and 24.0.
+- On one 1.9 MB file, treescan took 0.65 s, against 1.26 s and 0.70 s; its memory, 109.7 MiB, is close to go-tree-sitter's (107.5 MiB), since both hold the same C tree, and under half of gotreesitter's (230.4 MiB).
 
 A scan crosses into C once per file, and its hot paths allocate nothing.
 `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`; the competitors live only in `src/bench`, its own Go module, so they never enter treescan's `go.mod`.
@@ -62,6 +62,7 @@ treescan/
 - `scripts/check.sh test` runs `go test ./...`.
 - `scripts/check.sh coverage` fails when any statement is uncovered.
 - `scripts/check.sh decisions` checks the files against the rules in `canon.toml`.
+- `scripts/check.sh chart` fails unless `results.json` measures the newest release tag, at the commit it points at.
 - `scripts/check.sh third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
 
 ## License

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"debug/buildinfo"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -22,6 +23,7 @@ type spread struct {
 type row struct {
 	Library string `json:"library"`
 	Version string `json:"version"`
+	Commit  string `json:"commit,omitempty"`
 	Calls   int    `json:"calls"`
 	Time    spread `json:"time"`
 	Memory  spread `json:"memory"`
@@ -53,8 +55,8 @@ var libraries = []library{
 }
 
 func main() {
-	if len(os.Args) != 3 {
-		fail("usage: compare <runs> <output folder>")
+	if len(os.Args) != 4 {
+		fail("usage: compare <runs> <output folder> <treescan checkout to build the runners from>")
 	}
 	runs, err := strconv.Atoi(os.Args[1])
 	if err != nil || runs < 1 {
@@ -67,6 +69,7 @@ func main() {
 	for i := range libraries {
 		libraries[i].binary = filepath.Join(scratch, libraries[i].name)
 		build := exec.Command("go", "build", "-o", libraries[i].binary, "./run/"+libraries[i].name)
+		build.Dir = filepath.Join(os.Args[3], "src", "bench")
 		if text, err := build.CombinedOutput(); err != nil {
 			fail("compare: building " + libraries[i].name + ": " + string(text))
 		}
@@ -135,7 +138,8 @@ func measure(name, dir, scratch, gnuTime string, runs int) workload {
 		}
 	}
 	for i, l := range libraries {
-		r := row{l.name, versionOf(l.module), calls[i], spreadOf(seconds[i][1:]), spreadOf(mib[i][1:])}
+		version, commit := versionOf(l)
+		r := row{l.name, version, commit, calls[i], spreadOf(seconds[i][1:]), spreadOf(mib[i][1:])}
 		w.Rows = append(w.Rows, r)
 		fmt.Fprintf(os.Stderr, "%s: %s %.1f ms %.1f MiB\n", name, l.name, r.Time.Median, r.Memory.Median)
 	}
@@ -170,15 +174,25 @@ func findGNUTime() string {
 	return ""
 }
 
-func versionOf(module string) string {
-	if module == "github.com/whaaaley/treescan" {
-		text, err := exec.Command("git", "describe", "--tags", "--always", "--dirty").Output()
+func versionOf(l library) (string, string) {
+	if l.module != "github.com/whaaaley/treescan" {
+		text, err := exec.Command("go", "list", "-m", "-f", "{{.Version}}", l.module).Output()
 		must(err)
-		return strings.TrimSpace(string(text))
+		return strings.TrimSpace(string(text)), ""
 	}
-	text, err := exec.Command("go", "list", "-m", "-f", "{{.Version}}", module).Output()
+	info, err := buildinfo.ReadFile(l.binary)
 	must(err)
-	return strings.TrimSpace(string(text))
+	settings := map[string]string{}
+	for _, s := range info.Settings {
+		settings[s.Key] = s.Value
+	}
+	commit := settings["vcs.revision"]
+	if commit == "" || settings["vcs.modified"] != "false" {
+		fail("compare: the treescan runner was not built from a clean commit, so its numbers could not be tied to one")
+	}
+	text, err := exec.Command("git", "describe", "--tags", "--always", commit).Output()
+	must(err)
+	return strings.TrimSpace(string(text)), commit
 }
 
 func spreadOf(values []float64) spread {
