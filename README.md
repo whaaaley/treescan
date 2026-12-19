@@ -66,6 +66,11 @@ treescan/
 - `scripts/check.sh chart` fails unless `results.json` measures the newest release tag, at the commit it points at.
 - `scripts/check.sh third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
 
+## Releases
+
+`.github/workflows/release.yaml` runs `scripts/ci/create-release.sh` once the checks pass.
+It runs `scripts/check.sh chart` before tagging, so a stale chart stops the release before a tag exists, then tags the next patch on the commit the checks ran on.
+
 ## License
 
 treescan is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
