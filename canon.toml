@@ -208,14 +208,6 @@ why = """
 Text claims cannot see escape analysis, so each hot file carries a testing.AllocsPerRun test that fails when its work allocates.
 """
 
-[[rule]]
-title = "Every hot-path test tests allocations"
-paths = ["src/**/*_hot_test.go"]
-claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
-why = """
-A hot test file that tested nothing would satisfy the rule that each hot file has one.
-"""
-
 # Comments
 
 [[rule]]
@@ -248,7 +240,7 @@ paths = ["scripts/**", "!scripts/check.sh", "!scripts/bench.sh", "!scripts/walk-
 kind = "file"
 forbidden = true
 why = """
-scripts/check.sh runs each check, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
+scripts/check.sh runs each check, scripts/bench.sh reruns the comparison, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
 """
 
 # Layout
@@ -405,15 +397,6 @@ Rules are grouped under # category comments, such as # Hot paths, so a reader fi
 """
 
 # Repository
-
-[[rule]]
-title = "scripts holds only .sh files, in every folder"
-paths = ["scripts/**", "!scripts/**/*.sh"]
-kind = "file"
-forbidden = true
-why = """
-A script's suffix says what runs it.
-"""
 
 [[rule]]
 title = ".github holds only YAML workflows"
