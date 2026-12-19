@@ -1,0 +1,112 @@
+{
+  "go": "go1.27.4",
+  "platform": "linux",
+  "arch": "amd64",
+  "runs": 15,
+  "workloads": [
+    {
+      "name": "10,000 generated Go files",
+      "files": 10000,
+      "bytes": 1672780,
+      "rows": [
+        {
+          "library": "treescan",
+          "version": "v0.1.0-dirty",
+          "calls": 40000,
+          "time": {
+            "min": 645.744,
+            "median": 690.4,
+            "max": 903.368
+          },
+          "memory": {
+            "min": 8.640625,
+            "median": 9.05078125,
+            "max": 9.33203125
+          }
+        },
+        {
+          "library": "go-tree-sitter",
+          "version": "v0.25.0",
+          "calls": 40000,
+          "time": {
+            "min": 1296.994,
+            "median": 1390.649,
+            "max": 1608.426
+          },
+          "memory": {
+            "min": 9.390625,
+            "median": 9.8046875,
+            "max": 10.47265625
+          }
+        },
+        {
+          "library": "gotreesitter",
+          "version": "v0.59.0",
+          "calls": 40000,
+          "time": {
+            "min": 748.57,
+            "median": 812.584,
+            "max": 874.478
+          },
+          "memory": {
+            "min": 22.94140625,
+            "median": 24.125,
+            "max": 24.4609375
+          }
+        }
+      ]
+    },
+    {
+      "name": "One generated Go file",
+      "files": 1,
+      "bytes": 1855584,
+      "rows": [
+        {
+          "library": "treescan",
+          "version": "v0.1.0-dirty",
+          "calls": 40000,
+          "time": {
+            "min": 642.78,
+            "median": 672.251,
+            "max": 758.283
+          },
+          "memory": {
+            "min": 109.49609375,
+            "median": 109.66796875,
+            "max": 109.83203125
+          }
+        },
+        {
+          "library": "go-tree-sitter",
+          "version": "v0.25.0",
+          "calls": 40000,
+          "time": {
+            "min": 1303.369,
+            "median": 1358.033,
+            "max": 1453.078
+          },
+          "memory": {
+            "min": 107.13671875,
+            "median": 107.44140625,
+            "max": 108.21484375
+          }
+        },
+        {
+          "library": "gotreesitter",
+          "version": "v0.59.0",
+          "calls": 40000,
+          "time": {
+            "min": 686.77,
+            "median": 726.278,
+            "max": 783.662
+          },
+          "memory": {
+            "min": 230.19140625,
+            "median": 230.44140625,
+            "max": 230.81640625
+          }
+        }
+      ]
+    }
+  ]
+}

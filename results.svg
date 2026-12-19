@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 502" role="img" aria-label="treescan compared with go-tree-sitter and gotreesitter. Median of 15 runs, go1.27.4 on linux amd64">
+<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">treescan compared with go-tree-sitter and gotreesitter</text>
+<text x="720" y="16" text-anchor="end" class="label">Median of 15 runs, go1.27.4 on linux amd64</text>
+<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same calls.</text>
+<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40000 calls</text>
+<text x="0" y="98" class="heading">Time, in ms (shorter is faster)</text>
+<text x="0" y="117" class="label">treescan v0.1.0-dirty</text>
+<rect x="190" y="106" width="208.5" height="14" rx="3" class="ours"/>
+<text x="720" y="117" text-anchor="end" class="value">690.4 ms</text>
+<text x="0" y="139" class="label">go-tree-sitter v0.25.0</text>
+<rect x="190" y="128" width="420.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="139" text-anchor="end" class="value">1390.6 ms</text>
+<text x="0" y="161" class="label">gotreesitter v0.59.0</text>
+<rect x="190" y="150" width="245.4" height="14" rx="3" class="theirs"/>
+<text x="720" y="161" text-anchor="end" class="value">812.6 ms</text>
+<text x="0" y="196" class="heading">Peak memory, in MiB (shorter is less)</text>
+<text x="0" y="215" class="label">treescan v0.1.0-dirty</text>
+<rect x="190" y="204" width="157.6" height="14" rx="3" class="ours"/>
+<text x="720" y="215" text-anchor="end" class="value">9.1 MiB</text>
+<text x="0" y="237" class="label">go-tree-sitter v0.25.0</text>
+<rect x="190" y="226" width="170.7" height="14" rx="3" class="theirs"/>
+<text x="720" y="237" text-anchor="end" class="value">9.8 MiB</text>
+<text x="0" y="259" class="label">gotreesitter v0.59.0</text>
+<rect x="190" y="248" width="420.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="259" text-anchor="end" class="value">24.1 MiB</text>
+<text x="0" y="296" class="section">One generated Go file, 1.9 MB, 40000 calls</text>
+<text x="0" y="320" class="heading">Time, in ms (shorter is faster)</text>
+<text x="0" y="339" class="label">treescan v0.1.0-dirty</text>
+<rect x="190" y="328" width="207.9" height="14" rx="3" class="ours"/>
+<text x="720" y="339" text-anchor="end" class="value">672.3 ms</text>
+<text x="0" y="361" class="label">go-tree-sitter v0.25.0</text>
+<rect x="190" y="350" width="420.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="361" text-anchor="end" class="value">1358.0 ms</text>
+<text x="0" y="383" class="label">gotreesitter v0.59.0</text>
+<rect x="190" y="372" width="224.6" height="14" rx="3" class="theirs"/>
+<text x="720" y="383" text-anchor="end" class="value">726.3 ms</text>
+<text x="0" y="418" class="heading">Peak memory, in MiB (shorter is less)</text>
+<text x="0" y="437" class="label">treescan v0.1.0-dirty</text>
+<rect x="190" y="426" width="199.9" height="14" rx="3" class="ours"/>
+<text x="720" y="437" text-anchor="end" class="value">109.7 MiB</text>
+<text x="0" y="459" class="label">go-tree-sitter v0.25.0</text>
+<rect x="190" y="448" width="195.8" height="14" rx="3" class="theirs"/>
+<text x="720" y="459" text-anchor="end" class="value">107.4 MiB</text>
+<text x="0" y="481" class="label">gotreesitter v0.59.0</text>
+<rect x="190" y="470" width="420.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="481" text-anchor="end" class="value">230.4 MiB</text>
+</svg>

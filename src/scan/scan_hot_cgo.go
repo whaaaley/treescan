@@ -1,6 +1,6 @@
 //go:build cgo
 
-package treescan
+package scan
 
 /*
 #include "scan.h"

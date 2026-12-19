@@ -1,9 +1,9 @@
 //go:build cgo
 
-package treescan
+package scan
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/third_party/tree-sitter/include -I${SRCDIR}/third_party/tree-sitter/src -I${SRCDIR}/third_party/tree-sitter -I${SRCDIR} -std=c11 -O2 -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE
+#cgo CFLAGS: -I${SRCDIR}/../../third_party/tree-sitter/include -I${SRCDIR}/../../third_party/tree-sitter/src -I${SRCDIR}/../../third_party/tree-sitter -I${SRCDIR} -std=c11 -O2 -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE
 #include "scan.h"
 */
 import "C"

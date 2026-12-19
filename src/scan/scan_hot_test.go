@@ -1,4 +1,4 @@
-package treescan
+package scan
 
 import "testing"
 

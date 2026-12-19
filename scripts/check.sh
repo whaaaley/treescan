@@ -16,7 +16,7 @@ test() {
 coverage() {
   report=$(go test -cover ./...)
   echo "$report"
-  ! grep -v 'coverage: 100.0% of statements' <<<"$report"
+  ! grep -v -e 'coverage: 100.0% of statements' -e '^?.*\[no test files\]$' <<<"$report"
 }
 
 decisions() {

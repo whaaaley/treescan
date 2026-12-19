@@ -29,17 +29,28 @@ Each `Node` holds its symbol, whether it is named or extra, its byte range, and 
 
 ## Performance
 
-On 10,000 generated Go files that every check must parse, a scan with the runtime compiled in one file took 0.38 s, against 0.57 s with the runtime linked from `github.com/tree-sitter/go-tree-sitter` and 0.40 s for ast-grep 0.51.4.
+<img src="results.svg" width="100%" alt="Time and peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
+
+Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same calls.
+go-tree-sitter parses, then walks each tree with its cursor from Go; gotreesitter parses and walks in pure Go; treescan parses and walks in C and hands back only the calls.
+
+- On 10,000 generated Go files, treescan took 0.69 s, against 1.39 s for go-tree-sitter and 0.81 s for gotreesitter, peaking at 9.1 MiB against 9.8 and 24.1.
+- On one 1.9 MB file, treescan took 0.67 s, against 1.36 s and 0.73 s; its memory, 109.7 MiB, is close to go-tree-sitter's (107.4 MiB), since both hold the same C tree, and under half of gotreesitter's (230.4 MiB).
+
 A scan crosses into C once per file, and its hot paths allocate nothing.
+`scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`; the competitors live only in `src/bench`, its own Go module, so they never enter treescan's `go.mod`.
 
 ## Project structure
 
 ```text
 treescan/
-  treescan*.go                the package, with a test beside each file
-  scan.c, scan.h              the walk, compiled in one file with the runtime
+  treescan.go                 re-exports src/scan at the import path github.com/whaaaley/treescan
+  src/scan/                   the package, with a test beside each file
+  src/bench/                  the comparison, its own Go module: one runner per library and the harness
+  results.json, results.svg   the comparison's medians and chart
+    scan.c, scan.h            the walk, compiled in one file with the runtime
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check.sh, third-party.sh and ci/create-release.sh
+  scripts/                    check.sh, bench.sh, third-party.sh and ci/create-release.sh
   .github/workflows/          check.yaml and release.yaml
   canon.toml                  the repository's rules
 ```

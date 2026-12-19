@@ -1,0 +1,244 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type spread struct {
+	Min    float64 `json:"min"`
+	Median float64 `json:"median"`
+	Max    float64 `json:"max"`
+}
+
+type row struct {
+	Library string `json:"library"`
+	Version string `json:"version"`
+	Calls   int    `json:"calls"`
+	Time    spread `json:"time"`
+	Memory  spread `json:"memory"`
+}
+
+type workload struct {
+	Name  string `json:"name"`
+	Files int    `json:"files"`
+	Bytes int    `json:"bytes"`
+	Rows  []row  `json:"rows"`
+}
+
+type results struct {
+	Go        string     `json:"go"`
+	Platform  string     `json:"platform"`
+	Arch      string     `json:"arch"`
+	Runs      int        `json:"runs"`
+	Workloads []workload `json:"workloads"`
+}
+
+type library struct {
+	name, module, binary string
+}
+
+var libraries = []library{
+	{"treescan", "github.com/whaaaley/treescan", ""},
+	{"go-tree-sitter", "github.com/tree-sitter/go-tree-sitter", ""},
+	{"gotreesitter", "github.com/odvcencio/gotreesitter", ""},
+}
+
+func main() {
+	if len(os.Args) != 3 {
+		fail("usage: compare <runs> <output folder>")
+	}
+	runs, err := strconv.Atoi(os.Args[1])
+	if err != nil || runs < 1 {
+		fail("compare: runs must be a positive integer")
+	}
+	gnuTime := findGNUTime()
+	scratch, err := os.MkdirTemp("", "treescan-bench")
+	must(err)
+	defer os.RemoveAll(scratch)
+	for i := range libraries {
+		libraries[i].binary = filepath.Join(scratch, libraries[i].name)
+		build := exec.Command("go", "build", "-o", libraries[i].binary, "./run/"+libraries[i].name)
+		if text, err := build.CombinedOutput(); err != nil {
+			fail("compare: building " + libraries[i].name + ": " + string(text))
+		}
+	}
+	wide := filepath.Join(scratch, "wide")
+	large := filepath.Join(scratch, "large")
+	writeWide(wide, 10_000)
+	writeLarge(large, 20_000)
+	out := results{Go: runtime.Version(), Platform: runtime.GOOS, Arch: runtime.GOARCH, Runs: runs}
+	for _, w := range []struct{ name, dir string }{{"10,000 generated Go files", wide}, {"One generated Go file", large}} {
+		out.Workloads = append(out.Workloads, measure(w.name, w.dir, scratch, gnuTime, runs))
+	}
+	text, err := json.MarshalIndent(out, "", "  ")
+	must(err)
+	must(os.WriteFile(filepath.Join(os.Args[2], "results.json"), append(text, '\n'), 0o644))
+	must(os.WriteFile(filepath.Join(os.Args[2], "results.svg"), []byte(draw(out)), 0o644))
+	fmt.Println("wrote results.json and results.svg")
+}
+
+func writeWide(dir string, files int) {
+	must(os.MkdirAll(dir, 0o755))
+	for i := range files {
+		text := fmt.Sprintf("package p%d\n\nimport \"fmt\"\n\nfunc F%d(n int) int {\n\tif n > %d {\n\t\tfmt.Println(n)\n\t}\n\treturn helper(n) + len(fmt.Sprint(n))\n}\n\nfunc helper(n int) int { return n * 2 }\n", i%20, i, i)
+		must(os.WriteFile(filepath.Join(dir, fmt.Sprintf("f%05d.go", i)), []byte(text), 0o644))
+	}
+}
+
+func writeLarge(dir string, funcs int) {
+	must(os.MkdirAll(dir, 0o755))
+	var b strings.Builder
+	b.WriteString("package large\n\nimport \"fmt\"\n")
+	for i := range funcs {
+		fmt.Fprintf(&b, "\nfunc F%d(n int) int {\n\tif n > %d {\n\t\tfmt.Println(n, F%d(n-1))\n\t}\n\treturn n * %d\n}\n", i, i, max(i-1, 0), i)
+	}
+	must(os.WriteFile(filepath.Join(dir, "large.go"), []byte(b.String()), 0o644))
+}
+
+func measure(name, dir, scratch, gnuTime string, runs int) workload {
+	w := workload{Name: name}
+	paths, err := filepath.Glob(filepath.Join(dir, "*.go"))
+	must(err)
+	w.Files = len(paths)
+	for _, p := range paths {
+		info, err := os.Stat(p)
+		must(err)
+		w.Bytes += int(info.Size())
+	}
+	calls := make([]int, len(libraries))
+	for i, l := range libraries {
+		text, err := exec.Command(l.binary, dir).Output()
+		if err != nil {
+			fail("compare: " + l.name + " failed on " + name)
+		}
+		calls[i], err = strconv.Atoi(strings.TrimSpace(string(text)))
+		must(err)
+		if calls[i] != calls[0] {
+			fail(fmt.Sprintf("compare: %s found %d calls in %s, %s found %d", l.name, calls[i], name, libraries[0].name, calls[0]))
+		}
+	}
+	seconds := make([][]float64, len(libraries))
+	mib := make([][]float64, len(libraries))
+	for range runs + 1 {
+		for i, l := range libraries {
+			seconds[i] = append(seconds[i], wall(l.binary, dir))
+			mib[i] = append(mib[i], peak(gnuTime, scratch, l.binary, dir))
+		}
+	}
+	for i, l := range libraries {
+		r := row{l.name, versionOf(l.module), calls[i], spreadOf(seconds[i][1:]), spreadOf(mib[i][1:])}
+		w.Rows = append(w.Rows, r)
+		fmt.Fprintf(os.Stderr, "%s: %s %.1f ms %.1f MiB\n", name, l.name, r.Time.Median, r.Memory.Median)
+	}
+	return w
+}
+
+func wall(binary, dir string) float64 {
+	start := time.Now()
+	must(exec.Command(binary, dir).Run())
+	return float64(time.Since(start).Microseconds()) / 1000
+}
+
+func peak(gnuTime, scratch, binary, dir string) float64 {
+	file := filepath.Join(scratch, "rss.txt")
+	must(exec.Command(gnuTime, "-q", "-o", file, "-f", "%M", "--", binary, dir).Run())
+	text, err := os.ReadFile(file)
+	must(err)
+	kib, err := strconv.ParseFloat(strings.TrimSpace(string(text)), 64)
+	must(err)
+	return kib / 1024
+}
+
+func findGNUTime() string {
+	for _, name := range []string{"/usr/bin/time", "gtime"} {
+		if path, err := exec.LookPath(name); err == nil {
+			if exec.Command(path, "-f", "%M", "true").Run() == nil {
+				return path
+			}
+		}
+	}
+	fail("compare: needs GNU time, as /usr/bin/time on Linux or gtime on macOS")
+	return ""
+}
+
+func versionOf(module string) string {
+	if module == "github.com/whaaaley/treescan" {
+		text, err := exec.Command("git", "describe", "--tags", "--always", "--dirty").Output()
+		must(err)
+		return strings.TrimSpace(string(text))
+	}
+	text, err := exec.Command("go", "list", "-m", "-f", "{{.Version}}", module).Output()
+	must(err)
+	return strings.TrimSpace(string(text))
+}
+
+func spreadOf(values []float64) spread {
+	sorted := slices.Sorted(slices.Values(values))
+	return spread{sorted[0], sorted[len(sorted)/2], sorted[len(sorted)-1]}
+}
+
+func draw(out results) string {
+	const width, barX, barMax, barH, rowStep = 720, 130, 480.0, 14, 22
+	title := "treescan compared with go-tree-sitter and gotreesitter"
+	subtitle := fmt.Sprintf("Median of %d runs, %s on %s %s", out.Runs, out.Go, out.Platform, out.Arch)
+	lines := []string{
+		`<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>`,
+		fmt.Sprintf(`<text x="0" y="16" class="title">%s</text>`, title),
+		fmt.Sprintf(`<text x="%d" y="16" text-anchor="end" class="label">%s</text>`, width, subtitle),
+		`<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same calls.</text>`,
+	}
+	metrics := []struct {
+		heading, unit string
+		value         func(row) float64
+	}{
+		{"Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
+		{"Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
+	}
+	y := 48
+	for _, w := range out.Workloads {
+		y += 26
+		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="section">%s, %.1f MB, %d calls</text>`, y, w.Name, float64(w.Bytes)/1e6, w.Rows[0].Calls))
+		for _, m := range metrics {
+			y += 24
+			lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="heading">%s</text>`, y, m.heading))
+			y += 8
+			longest := 0.0
+			for _, r := range w.Rows {
+				longest = max(longest, m.value(r))
+			}
+			for _, r := range w.Rows {
+				cls := "theirs"
+				if r.Library == "treescan" {
+					cls = "ours"
+				}
+				lines = append(lines,
+					fmt.Sprintf(`<text x="0" y="%d" class="label">%s %s</text>`, y+11, r.Library, r.Version),
+					fmt.Sprintf(`<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" class="%s"/>`, barX+60, y, max(m.value(r)/longest*(barMax-60), 2.0), barH, cls),
+					fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%.1f %s</text>`, width, y+11, m.value(r), m.unit))
+				y += rowStep
+			}
+		}
+	}
+	head := fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s. %s">`, width, y+10, title, subtitle)
+	return strings.Join(append(append([]string{head}, lines...), "</svg>", ""), "\n")
+}
+
+func must(err error) {
+	if err != nil {
+		fail(err.Error())
+	}
+}
+
+func fail(message string) {
+	fmt.Fprintln(os.Stderr, message)
+	os.Exit(1)
+}

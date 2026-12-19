@@ -105,7 +105,7 @@ misses = ["type Pair struct{}\n", "type Names []string\n"]
 
 [[rule]]
 title = "Go with the standard library and tree-sitter's runtime compiled in one file"
-paths = ["go.mod", "scripts/check.sh", "scan.c"]
+paths = ["go.mod", "scripts/check.sh", "src/scan/scan.c"]
 rules = [{ key = "code.language", op = "=", value = "go" }]
 claims = [
   { op = "contains", value = "module github.com/whaaaley/treescan" },
@@ -129,7 +129,7 @@ cgo compiles each package's C on its own, so scan.c could not inline the runtime
 
 [[rule]]
 title = "treescan builds with cgo and without"
-paths = ["treescan_cgo.go", "treescan_nocgo.go", ".github/workflows/check.yaml"]
+paths = ["src/scan/scan_cgo.go", "src/scan/scan_nocgo.go", ".github/workflows/check.yaml"]
 claims = [
   { op = "contains", value = "//go:build cgo" },
   { op = "contains", value = "//go:build !cgo" },
@@ -163,8 +163,8 @@ tree-sitter is MIT licensed, and its license travels with the copy.
 
 [[rule]]
 title = "Every Go file has a test beside it"
-paths = ["{name}.go", "!*_test.go", "!*_hot_*.go"]
-exists = ["${name}_test.go"]
+paths = ["src/{pkg}/{name}.go", "!**/*_test.go", "!**/*_hot_*.go"]
+exists = ["src/${pkg}/${name}_test.go"]
 why = """
 treescan is used on trust by other programs, so each file's test travels with it and shows what it promises.
 A hot file for one build, such as treescan_hot_cgo.go, shares treescan_hot_test.go.
@@ -185,7 +185,7 @@ Every statement is covered, so a change that adds an untested branch fails befor
 
 [[rule]]
 title = "Hot-path files avoid obvious allocations"
-paths = ["*_hot.go", "*_hot_*.go", "!*_test.go"]
+paths = ["src/**/*_hot.go", "src/**/*_hot_*.go", "!**/*_test.go"]
 kind = "file"
 claims = [
   { op = "not contains", value = "make(" },
@@ -202,15 +202,15 @@ These claims ban the allocations visible in the text; the AllocsPerRun test besi
 
 [[rule]]
 title = "Every hot-path file has an allocation test"
-paths = ["{name}_hot.go", "{name}_hot_{build}.go", "!*_test.go"]
-exists = ["${name}_hot_test.go"]
+paths = ["src/{pkg}/{name}_hot.go", "src/{pkg}/{name}_hot_{build}.go", "!**/*_test.go"]
+exists = ["src/${pkg}/${name}_hot_test.go"]
 why = """
 Text claims cannot see escape analysis, so each hot file carries a testing.AllocsPerRun test that fails when its work allocates.
 """
 
 [[rule]]
 title = "Every hot-path test tests allocations"
-paths = ["*_hot_test.go"]
+paths = ["src/**/*_hot_test.go"]
 claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
 why = """
 A hot test file that tested nothing would satisfy the rule that each hot file has one.
@@ -244,7 +244,7 @@ Every script starts the same way, fails on any error, and runs from the reposito
 
 [[rule]]
 title = "scripts holds only treescan's own scripts"
-paths = ["scripts/**", "!scripts/check.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+paths = ["scripts/**", "!scripts/check.sh", "!scripts/bench.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
 kind = "file"
 forbidden = true
 why = """
@@ -255,7 +255,7 @@ scripts/check.sh runs each check, scripts/third-party.sh writes third_party/ fro
 
 [[rule]]
 title = "Root holds only treescan's allowed folders"
-paths = ["*", "!.github", "!scripts", "!third_party"]
+paths = ["*", "!.github", "!scripts", "!src", "!third_party"]
 kind = "dir"
 forbidden = true
 why = """
@@ -264,7 +264,7 @@ The root holds the package's own files, with .github, scripts and third_party be
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!*.go", "!scan.c", "!scan.h", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!results.json", "!results.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
 kind = "file"
 forbidden = true
 why = """
@@ -289,7 +289,7 @@ A reader learns what treescan does, how to use it, why it is fast, and how to ru
 
 [[rule]]
 title = "treescan parses source with tree-sitter's C runtime and hands back flat subtrees"
-paths = ["*.go", "!*_test.go"]
+paths = ["src/scan/*.go", "!src/scan/*_test.go"]
 claims = [
   { op = "not contains", value = '"os"' },
   { op = "not contains", value = '"io"' },
@@ -315,7 +315,7 @@ Each cursor step is a cgo call, and on 10,000 files the walk took 1.85 s against
 
 [[rule]]
 title = "No legacy handling"
-paths = ["*.go", "!*_test.go"]
+paths = ["*.go", "src/**/*.go", "!**/*_test.go"]
 claims = [
   { op = "not matches", pattern = "older-format" },
   { op = "not matches", pattern = "previous-format" },
@@ -339,7 +339,7 @@ Nobody ever checks when old functions stop being used.
 
 [[rule]]
 title = "No system calls outside files named for their platform"
-paths = ["*.go", "!*_unix.go", "!*_windows.go", "!*_unix_test.go", "!*_windows_test.go"]
+paths = ["*.go", "src/**/*.go", "!**/*_unix.go", "!**/*_windows.go", "!**/*_unix_test.go", "!**/*_windows_test.go"]
 kind = "file"
 claims = [
   { op = "not contains", value = '"syscall"' },
@@ -353,7 +353,7 @@ treescan calls no system calls; if it ever needs one, it sits behind one file pe
 
 [[rule]]
 title = "A closed set of states has its own type"
-paths = ["*.go", "!*_test.go", "!types.go"]
+paths = ["src/**/*.go", "!**/*_test.go", "!**/types.go"]
 kind = "file"
 claims = [
   { op = "not matches", pattern = "closed-set-field" },
@@ -365,7 +365,7 @@ A field or parameter that holds one of a fixed set of values gets a named type w
 
 [[rule]]
 title = "The package declares its closed sets in types.go"
-paths = ["*.go", "!types.go", "!*_test.go"]
+paths = ["src/**/*.go", "!**/types.go", "!**/*_test.go"]
 kind = "file"
 claims = [{ op = "not matches", pattern = "closed-set-type" }]
 why = """
@@ -426,8 +426,57 @@ Files under .github/ are .yaml workflows under .github/workflows/, with no .yml 
 
 [[rule]]
 title = "Every test pins its allocations"
-paths = ["*_test.go"]
+paths = ["src/**/*_test.go"]
 claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
 why = """
 treescan is called in loops by programs not yet written, so how much each function allocates is part of what it promises, and every test file pins it with testing.AllocsPerRun.
 """
+
+# Go layout
+
+[[rule]]
+title = "Go files live under src or lib beside one root entry point"
+paths = ["**/*.go", "!src/**", "!lib/**", "!treescan.go"]
+kind = "file"
+forbidden = true
+why = """
+The package's code and its C live in src/scan, so the root holds only what Go needs there: treescan.go, which re-exports src/scan so the import path stays github.com/whaaaley/treescan.
+Benchmarks and tools live under src/ too, each folder saying what it is.
+"""
+
+[[rule.rejected]]
+option = "No Go file at the root"
+why = """
+The import path would become github.com/whaaaley/treescan/src/scan, longer for every caller, for nothing the one root file costs.
+"""
+
+# Benchmark
+
+[[rule]]
+title = "The comparison runs each library in its own program on the same work"
+paths = ["src/bench/compare/main.go", "src/bench/go.mod", "README.md"]
+claims = [
+  { op = "contains", value = "found %d calls in %s, %s found %d" },
+  { op = "contains", value = "for range runs + 1 {" },
+  { op = "contains", value = "replace github.com/whaaaley/treescan => ../.." },
+  { op = "contains", value = "<img src=\"results.svg\"" },
+]
+why = """
+src/bench is its own Go module, so go-tree-sitter and gotreesitter never enter treescan's go.mod.
+Each library runs in its own program, since treescan and go-tree-sitter both compile tree-sitter's C runtime and cannot link into one binary.
+Every runner parses each file and counts every call_expression, and the harness fails unless all three find the same count, so no library wins by doing less.
+Runs alternate between the libraries, the first of each is thrown away, and the chart shows medians of wall time and peak memory.
+"""
+
+[[rule.rejected]]
+option = "Go benchmarks in one test binary"
+why = """
+The two C runtimes clash at link time, and an in-process benchmark hides each program's start and peak memory, which a caller pays.
+"""
+
+[[rule.rejected]]
+option = "Compare against go-tree-sitter's query API"
+why = """
+A query does more than collecting one node kind needs; the cursor walk is the shortest way go-tree-sitter offers to do the same job.
+"""
+
