@@ -531,3 +531,41 @@ claims = [{ op = "contains", value = "func Benchmark", each = true }]
 why = """
 Each hot file's test holds a benchmark of its hot path beside its allocation test, reporting allocations, so a change to it can be compared with benchstat before and after, as BenchmarkScan and BenchmarkParse split the walk from the parse.
 """
+
+# Files that ride beside another
+
+[[rule]]
+title = "Releases run from one workflow that calls the release script"
+paths = [".github/workflows/release.yaml"]
+claims = [{ op = "contains", value = "scripts/ci/create-release.sh" }]
+why = """
+release.yaml tags a release only through scripts/ci/create-release.sh, which checks the chart first, so the workflow holds no release logic of its own.
+"""
+
+[[rule]]
+title = "The C walk's header sits beside it"
+paths = ["src/scan/scan.h"]
+exists = ["src/scan/scan.c"]
+why = """
+scan.h declares what scan.c defines for the cgo files, so it has no reason to exist without scan.c.
+"""
+
+[[rule]]
+title = "pins.toml pins the runtime by tag, commit and checksum"
+paths = ["third_party/pins.toml"]
+claims = [
+  { op = "contains", value = "tag = " },
+  { op = "contains", value = "commit = " },
+  { op = "contains", value = "sha256 = " },
+]
+why = """
+scripts/third-party.sh rewrites third_party from this file and checks each crate against its sha256, so a pin missing any of the three could not be reproduced.
+"""
+
+[[rule]]
+title = "The benchmark module's go.sum sits beside its go.mod"
+paths = ["src/bench/go.sum"]
+exists = ["src/bench/go.mod"]
+why = """
+src/bench is its own Go module so the competitors never enter treescan's go.mod, and its go.sum records that module's dependencies.
+"""
