@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 
 # Runs one of treescan's checks, named by the first argument.
 lint() {
-  [ -z "$(gofmt -l .)" ] || { gofmt -l .; exit 1; }
+  unformatted=$(gofmt -l .)
+  [ -z "$unformatted" ] || { echo "$unformatted"; exit 1; }
   go vet ./...
   go run github.com/nishanths/exhaustive/cmd/exhaustive@v0.18.0 ./...
 }
