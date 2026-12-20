@@ -2,6 +2,7 @@ package scan
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -25,4 +26,16 @@ func TestKidsWalkOneLevel(t *testing.T) {
 	if n != 0 {
 		t.Fatalf("Kids allocates %v times", n)
 	}
+}
+
+func TestClosedParserIsSafe(t *testing.T) {
+	p, source, roots, descend := scanCase()
+	p.Close()
+	p.Close()
+	defer func() {
+		if said, _ := recover().(string); !strings.Contains(said, "closed") {
+			t.Errorf("a scan after Close: %q", said)
+		}
+	}()
+	p.Scan(source, roots, descend)
 }

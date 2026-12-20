@@ -6,6 +6,8 @@ import (
 	"unsafe"
 )
 
+const scanClosed = "treescan: Scan on a closed Parser"
+
 type Node struct {
 	Symbol uint16
 	Named  bool

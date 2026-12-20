@@ -103,18 +103,6 @@ func TestScanRefusesMasksOfTheWrongLength(t *testing.T) {
 	}
 }
 
-func TestClosedParserIsSafe(t *testing.T) {
-	p, source, roots, descend := scanCase()
-	p.Close()
-	p.Close()
-	defer func() {
-		if said, _ := recover().(string); !strings.Contains(said, "closed") {
-			t.Errorf("a scan after Close: %q", said)
-		}
-	}()
-	p.Scan(source, roots, descend)
-}
-
 func scanCase() (*Parser, []byte, []bool, []bool) {
 	lang := goLanguage
 	roots := make([]bool, lang.Symbols())
