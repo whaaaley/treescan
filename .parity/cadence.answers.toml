@@ -1,0 +1,49 @@
+[files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".0420e481ca66]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
+
+[[files.".github/workflows/check.yaml".62272626868c]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
+
+[[files.".github/workflows/check.yaml".cf64b4b4379f]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
+
+[[files.".github/workflows/check.yaml".f3404c0b6c65]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
+[files.".github/workflows/release.yaml"]
+
+[[files.".github/workflows/release.yaml".2382fcfc357a]]
+why = "The comments describe each project's own jobs and what it ships."
+verdict = "project"
+behavior = "treescan's release waits on its check jobs"
+
+[[files.".github/workflows/release.yaml".9c060351bb44]]
+why = "The comments describe each project's own jobs and what it ships."
+verdict = "project"
+behavior = "treescan's release is a tag the Go proxy serves"
+
+[[files.".github/workflows/release.yaml".be89db11c0de]]
+why = "treescan is a library, so its release step needs no tag output for a later job."
+verdict = "project"
+behavior = "treescan's release step prints nothing for a later job"
+
+[[files.".github/workflows/release.yaml".c6dbc2ef1a39]]
+why = "cadence releases itself from its own source, where the others run the release they pin."
+verdict = "project"
+behavior = "treescan releases through the cadence release it pins"
+[files.".hooks/commit-msg"]
+
+[[files.".hooks/commit-msg".f26548ebde8c]]
+why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
+verdict = "project"
+behavior = "treescan checks commits with the motto release it pins"

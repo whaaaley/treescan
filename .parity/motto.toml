@@ -1,0 +1,2 @@
+reference = "../motto"
+include = [".hooks/**", "scripts/loc.sh", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "LICENSE"]
