@@ -3,9 +3,11 @@
 package scan
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
+	"unsafe"
 
 	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
 )
@@ -100,6 +102,18 @@ func TestScanRefusesMasksOfTheWrongLength(t *testing.T) {
 			}()
 			p.Scan(source, c[0], c[1])
 		}()
+	}
+}
+
+func TestScanRefusesOversizeSource(t *testing.T) {
+	p, _, roots, descend := scanCase()
+	defer p.Close()
+	var one byte
+	if nodes, ok := p.Scan(unsafe.Slice(&one, math.MaxUint32+1), roots, descend); ok || nodes != nil {
+		t.Fatalf("a source one byte past tree-sitter's limit gave %d nodes and %v, want none and false", len(nodes), ok)
+	}
+	if _, ok := p.Scan([]byte("package a\n"), nil, nil); !ok {
+		t.Fatal("the parser refused a short source after refusing an oversize one")
 	}
 }
 
