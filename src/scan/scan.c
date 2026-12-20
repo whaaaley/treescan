@@ -47,8 +47,9 @@ static int treescan_visit(TSTreeCursor *c, treescan_scan_t *s, const uint8_t *ro
 		TSNode node = ts_tree_cursor_current_node(c);
 		if (depth == 0 || !ts_node_is_extra(node)) {
 			TSSymbol sym = ts_node_symbol(node);
-			if (roots[sym] && !treescan_emit(c, s)) return 0;
-			if (descend[sym] && ts_tree_cursor_goto_first_child(c)) {
+			if (roots[sym]) {
+				if (!treescan_emit(c, s)) return 0;
+			} else if (descend[sym] && ts_tree_cursor_goto_first_child(c)) {
 				depth++;
 				continue;
 			}

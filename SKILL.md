@@ -21,7 +21,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Read the nodes
 
-- Each root comes back as its own copy, even one nested inside another root. Step from one root to the next with `at = int(nodes[at].Next)`.
+- Each outermost root comes back once, with everything inside it. Step from one to the next with `at = int(nodes[at].Next)`, or through every node with `at++` to find the roots nested inside them too.
 - A `Node` holds `Symbol`, `Named`, `Extra`, the byte range `Start` to `End`, and `Next`, the index just past its own subtree.
 - `nodes[at].Kids(nodes, at)` yields the index of each direct child.
 - Slice `source[n.Start:n.End]` for a node's text.

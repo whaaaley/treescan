@@ -3,6 +3,7 @@
 package scan
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -25,17 +26,22 @@ func TestScanHandsBackMarkedSubtrees(t *testing.T) {
 	}
 	p := NewParser(lang)
 	defer p.Close()
-	source := []byte("package p\nvar x = f(g(1), \"h(2)\")\n")
+	source := []byte("package p\nvar x = f(g(1), \"h(2)\")\nvar y = k()\n")
 	nodes, ok := p.Scan(source, roots, descend)
 	if !ok {
 		t.Fatal("did not parse")
 	}
-	var calls []string
+	var tops, calls []string
 	for at := 0; at < len(nodes); at = int(nodes[at].Next) {
-		calls = append(calls, string(source[nodes[at].Start:nodes[at].End]))
+		tops = append(tops, string(source[nodes[at].Start:nodes[at].End]))
 	}
-	if len(calls) != 2 || calls[0] != `f(g(1), "h(2)")` || calls[1] != "g(1)" {
-		t.Fatalf("calls %q", calls)
+	for _, node := range nodes {
+		if roots[node.Symbol] {
+			calls = append(calls, string(source[node.Start:node.End]))
+		}
+	}
+	if !slices.Equal(tops, []string{`f(g(1), "h(2)")`, "k()"}) || !slices.Equal(calls, []string{`f(g(1), "h(2)")`, "g(1)", "k()"}) {
+		t.Fatalf("top calls %q, all calls %q", tops, calls)
 	}
 	if nodes, ok := p.Scan([]byte("package p\n"), roots, descend); !ok || nodes != nil {
 		t.Fatalf("no calls: %v %v", nodes, ok)
