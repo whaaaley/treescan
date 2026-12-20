@@ -32,8 +32,8 @@ func main() {
 		if !ok {
 			panic("scan failed on " + path)
 		}
-		for at := 0; at < len(nodes); at = int(nodes[at].Next) {
-			if int(nodes[at].Symbol) == call {
+		for _, node := range nodes {
+			if int(node.Symbol) == call {
 				count++
 			}
 		}
