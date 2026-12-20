@@ -8,6 +8,8 @@ lint() {
   [ -z "$unformatted" ] || { echo "$unformatted"; exit 1; }
   go vet ./...
   go run github.com/nishanths/exhaustive/cmd/exhaustive@v0.18.0 ./...
+  # The size chart shows the count the tracked files hold now.
+  scripts/loc.sh --check
 }
 
 test() {

@@ -79,6 +79,7 @@ treescan/
 ## Testing instructions
 
 - `scripts/check lint` checks formatting with `gofmt` and runs `go vet` and exhaustive.
+  It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
 - `scripts/check test` runs `go test ./...`.
 - `scripts/check coverage` fails when any statement is uncovered.
 - `scripts/check decisions` checks the files against the rules in `canon.toml`.
