@@ -10,12 +10,16 @@ import "C"
 import "unsafe"
 
 func (p *Parser) Scan(source []byte, roots, descend []bool) ([]Node, bool) {
+	whole := roots == nil && descend == nil
+	if !whole && (len(roots) != p.symbols || len(descend) != p.symbols) {
+		panic("treescan: roots and descend must both be nil or both hold one entry for each of the language's Symbols()")
+	}
 	var src *C.char
 	if len(source) > 0 {
 		src = (*C.char)(unsafe.Pointer(&source[0]))
 	}
 	var r, d *C.uint8_t
-	if roots != nil {
+	if !whole {
 		r, d = (*C.uint8_t)(unsafe.Pointer(&roots[0])), (*C.uint8_t)(unsafe.Pointer(&descend[0]))
 	}
 	if C.treescan_scan(p.s, src, C.uint32_t(len(source)), r, d) != 1 {

@@ -25,11 +25,12 @@ func Load(pointer unsafe.Pointer) *Language {
 }
 
 type Parser struct {
-	s *C.treescan_scan_t
+	s       *C.treescan_scan_t
+	symbols int
 }
 
 func NewParser(l *Language) *Parser {
-	return &Parser{s: C.treescan_new((*C.TSLanguage)(l.pointer))}
+	return &Parser{s: C.treescan_new((*C.TSLanguage)(l.pointer)), symbols: l.Symbols()}
 }
 
 func (p *Parser) Close() { C.treescan_free(p.s) }

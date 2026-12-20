@@ -81,6 +81,22 @@ func TestScanWalksDeepSourceOffTheStack(t *testing.T) {
 	}
 }
 
+func TestScanRefusesMasksOfTheWrongLength(t *testing.T) {
+	p, source, roots, descend := scanCase()
+	defer p.Close()
+	short, long := make([]bool, len(roots)-1), make([]bool, len(roots)+1)
+	for _, c := range [][2][]bool{{short, descend}, {roots, short}, {long, long}, {{}, {}}, {roots, nil}, {nil, descend}} {
+		func() {
+			defer func() {
+				if said, _ := recover().(string); !strings.Contains(said, "Symbols()") {
+					t.Errorf("%d roots and %d descend: %q", len(c[0]), len(c[1]), said)
+				}
+			}()
+			p.Scan(source, c[0], c[1])
+		}()
+	}
+}
+
 func scanCase() (*Parser, []byte, []bool, []bool) {
 	lang := goLanguage
 	roots := make([]bool, lang.Symbols())
