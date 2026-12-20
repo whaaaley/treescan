@@ -248,20 +248,20 @@ scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/l
 
 [[rule]]
 title = "Root holds only treescan's allowed folders"
-paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks"]
+paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks", "!.parity"]
 kind = "dir"
 forbidden = true
 why = """
-The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), docs, scripts, src and third_party beside them.
+The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), .parity (what it compares with canon), docs, scripts, src and third_party beside them.
 """
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!parity.toml", "!parity.answers.toml"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
 kind = "file"
 forbidden = true
 why = """
-The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, rules, docs, license, and parity.toml and parity.answers.toml, which compare its shared files with canon's.
+The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, rules, docs and license.
 """
 
 [[rule]]
@@ -559,5 +559,5 @@ title = ".hooks holds the git hooks shared with canon"
 paths = [".hooks/pre-commit", ".hooks/commit-msg"]
 claims = [{ op = "contains", value = "set -euo pipefail", each = true }]
 why = """
-core.hooksPath points at .hooks, so each commit runs pre-commit, which checks parity with canon and then scripts/check lint, and commit-msg, which checks the message; both are kept identical with canon's through parity.toml.
+core.hooksPath points at .hooks, so each commit runs pre-commit, which checks parity with canon and then scripts/check lint, and commit-msg, which checks the message; both are kept identical with canon's through .parity/canon.toml.
 """
