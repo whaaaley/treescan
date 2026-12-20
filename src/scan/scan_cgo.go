@@ -33,4 +33,9 @@ func NewParser(l *Language) *Parser {
 	return &Parser{s: C.treescan_new((*C.TSLanguage)(l.pointer)), symbols: l.Symbols()}
 }
 
-func (p *Parser) Close() { C.treescan_free(p.s) }
+func (p *Parser) Close() {
+	if p.s != nil {
+		C.treescan_free(p.s)
+		p.s = nil
+	}
+}

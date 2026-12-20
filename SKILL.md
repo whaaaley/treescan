@@ -21,6 +21,8 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Read the nodes
 
+- The nodes live in the parser's own memory, so they stay valid only until its next `Scan` or `Close`; copy any you keep with `slices.Clone`. `Scan` on a closed parser panics, and a second `Close` does nothing.
+- A comment, which tree-sitter calls extra, never comes back as a root, even when its symbol is in `roots`; it appears only inside a copied subtree, with `Extra` set.
 - Each outermost root comes back once, with everything inside it. Step from one to the next with `at = int(nodes[at].Next)`, or through every node with `at++` to find the roots nested inside them too.
 - A `Node` holds `Symbol`, `Named`, `Extra`, the byte range `Start` to `End`, and `Next`, the index just past its own subtree.
 - `nodes[at].Kids(nodes, at)` yields the index of each direct child.

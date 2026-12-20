@@ -28,6 +28,7 @@ nodes, ok := p.Scan(source, roots, descend)
 Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree; `Scan` panics on any other length.
 Each `Node` holds its symbol, whether it is named or extra, its byte range, and `Next`, the index just past its own subtree, so a caller can step from one root to the next.
 A root inside another root is copied once, as part of the outer one: step through every node to find it.
+The nodes stay valid only until the next `Scan` or `Close` on that parser, so copy any you keep; `Scan` on a closed parser panics.
 
 ## Performance
 
@@ -59,7 +60,7 @@ It refuses to start while that load is above 1.5 on Linux, or above half the cor
 
 <img src="results-size.svg" width="100%" alt="Lines of code of treescan">
 
-`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, which come to 822, so the whole package stays small enough to read in one sitting.
+`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, which come to 841, so the whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
 ## Project structure
