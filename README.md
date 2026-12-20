@@ -74,7 +74,7 @@ treescan/
   src/bench/                  the comparison, its own Go module: one runner per library and the harness
   results.json, results*.svg  the comparison's medians and chart, and the lines-of-code chart
   third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check, loc.sh, bench.sh, walk-share.sh, third-party.sh and ci/create-release.sh
+  scripts/                    check, loc.sh, bench.sh, walk-share.sh and third-party.sh
   .github/workflows/          check.yaml and release.yaml
   canon.toml                  the repository's rules
 ```
@@ -91,8 +91,9 @@ treescan/
 
 ## Releases
 
-`.github/workflows/release.yaml` runs `scripts/ci/create-release.sh` once the checks pass.
-It runs `scripts/check chart` before tagging, so a stale chart stops the release before any tag exists, and then it tags the next patch release on the very commit the checks ran on.
+`.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
+The checks include `scripts/check chart`, so a stale chart stops the release before any tag exists.
+cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
 
 ## License
 

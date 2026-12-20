@@ -237,11 +237,11 @@ Every script starts the same way, fails on any error, and runs from the reposito
 
 [[rule]]
 title = "scripts holds only treescan's own scripts"
-paths = ["scripts/**", "!scripts/check", "!scripts/loc.sh", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh", "!scripts/ci/create-release.sh"]
+paths = ["scripts/**", "!scripts/check", "!scripts/loc.sh", "!scripts/bench.sh", "!scripts/walk-share.sh", "!scripts/third-party.sh"]
 kind = "file"
 forbidden = true
 why = """
-scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/loc.sh charts the lines of code, scripts/walk-share.sh measures the walk's share of a scan, scripts/third-party.sh writes third_party/ from its pins, and scripts/ci/create-release.sh tags each release.
+scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/loc.sh charts the lines of code, scripts/walk-share.sh measures the walk's share of a scan, and scripts/third-party.sh writes third_party/ from its pins.
 """
 
 # Layout
@@ -519,12 +519,17 @@ Each hot file's test holds a benchmark of its hot path beside its allocation tes
 # Files that ride beside another
 
 [[rule]]
-title = "Releases run from one workflow that calls the release script"
+title = "Releases run through a pinned cadence"
 paths = [".github/workflows/release.yaml"]
-claims = [{ op = "contains", value = "scripts/ci/create-release.sh" }]
+claims = [{ op = "matches", pattern = "pinned-cadence" }]
 why = """
-release.yaml tags a release only through scripts/ci/create-release.sh, which checks the chart first, so the workflow holds no release logic of its own.
+release.yaml numbers and tags each release with cadence at a pinned version, after the checks that include the chart's, so the workflow holds no release logic of its own and the number comes from the commits.
 """
+
+[patterns.pinned-cadence]
+regex = 'go run github\.com/whaaaley/cadence@v[0-9]+\.[0-9]+\.[0-9]+ release'
+hits = ["run: go run github.com/whaaaley/cadence@v0.1.1 release\n"]
+misses = ["run: go run github.com/whaaaley/cadence@latest release\n", "run: scripts/ci/create-release.sh\n"]
 
 [[rule]]
 title = "The C walk's header sits beside it"
