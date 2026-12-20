@@ -41,7 +41,7 @@ func TestClosedParserIsSafe(t *testing.T) {
 	p.Scan(source, roots, descend)
 }
 
-func TestScanRefusesOversizeSource(t *testing.T) {
+func TestFitsOversizeEdges(t *testing.T) {
 	for _, c := range []struct {
 		length uint64
 		want   bool
