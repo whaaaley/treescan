@@ -92,7 +92,8 @@ treescan/
 ## Releases
 
 `.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
-The checks include `scripts/check chart`, so a stale chart stops the release before any tag exists.
+The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
+It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
 cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
 
 ## License
