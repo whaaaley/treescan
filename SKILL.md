@@ -17,7 +17,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 - Make one `Parser` per goroutine with `treescan.NewParser(lang)`, and `defer p.Close()`, since it holds C memory.
 - Build `roots` and `descend` as `[]bool` of length `lang.Symbols()`. Set `roots[s]` for each symbol whose subtrees you want copied out. Set `descend[s]` for each symbol whose subtree can hold a root, so the walk skips every other subtree.
 - Pass nil for both to copy the whole tree. `Scan` panics when only one is nil, or when either is not `lang.Symbols()` long.
-- `p.Scan(source, roots, descend)` returns the nodes and true. It returns false when the build has no cgo, when the source is longer than tree-sitter's 4 GiB limit, or when tree-sitter could not parse.
+- `p.Scan(source, roots, descend)` returns the nodes and true. It returns false when the build has no cgo, when the source is 4 GiB or longer, past tree-sitter's length type, or when tree-sitter could not parse.
 
 ## Read the nodes
 

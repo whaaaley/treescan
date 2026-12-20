@@ -7,10 +7,7 @@ package scan
 */
 import "C"
 
-import (
-	"math"
-	"unsafe"
-)
+import "unsafe"
 
 func (p *Parser) Scan(source []byte, roots, descend []bool) ([]Node, bool) {
 	if p.s == nil {
@@ -20,7 +17,7 @@ func (p *Parser) Scan(source []byte, roots, descend []bool) ([]Node, bool) {
 	if !whole && (len(roots) != p.symbols || len(descend) != p.symbols) {
 		panic("treescan: roots and descend must both be nil or both hold one entry for each of the language's Symbols()")
 	}
-	if uint64(len(source)) > math.MaxUint32 {
+	if !fits(uint64(len(source))) {
 		return nil, false
 	}
 	var src *C.char

@@ -1,6 +1,7 @@
 package scan
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -38,4 +39,15 @@ func TestClosedParserIsSafe(t *testing.T) {
 		}
 	}()
 	p.Scan(source, roots, descend)
+}
+
+func TestScanRefusesOversizeSource(t *testing.T) {
+	for _, c := range []struct {
+		length uint64
+		want   bool
+	}{{0, true}, {math.MaxUint32, true}, {math.MaxUint32 + 1, false}, {math.MaxUint64, false}} {
+		if got := fits(c.length); got != c.want {
+			t.Errorf("fits(%d) = %v, want %v", c.length, got, c.want)
+		}
+	}
 }

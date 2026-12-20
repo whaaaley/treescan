@@ -1,12 +1,15 @@
 package scan
 
 import (
+	"math"
 	"slices"
 	"sync"
 	"unsafe"
 )
 
 const scanClosed = "treescan: Scan on a closed Parser"
+
+func fits(length uint64) bool { return length <= math.MaxUint32 }
 
 type Node struct {
 	Symbol uint16
