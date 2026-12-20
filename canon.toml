@@ -529,7 +529,7 @@ release.yaml numbers and tags each release with cadence at a pinned version, aft
 [patterns.pinned-cadence]
 regex = 'go run github\.com/whaaaley/cadence@v[0-9]+\.[0-9]+\.[0-9]+ release'
 hits = ["run: go run github.com/whaaaley/cadence@v0.1.1 release\n"]
-misses = ["run: go run github.com/whaaaley/cadence@latest release\n", "run: scripts/ci/create-release.sh\n"]
+misses = ["run: go run github.com/whaaaley/cadence@latest release\n", "run: scripts/release.sh\n"]
 
 [[rule]]
 title = "The C walk's header sits beside it"
