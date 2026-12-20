@@ -57,7 +57,7 @@ It refuses to start while that load is above 1.5 on Linux, or above half the cor
 
 <img src="results-size.svg" width="100%" alt="Lines of code of treescan">
 
-`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, which come to 692, so the whole package stays small enough to read in one sitting.
+`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, which come to 796, so the whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
 ## Project structure

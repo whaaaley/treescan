@@ -3,6 +3,7 @@
 package scan
 
 import (
+	"strings"
 	"testing"
 
 	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
@@ -62,6 +63,21 @@ func TestScratchCopiesTheWholeTree(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("call_expression is not a named symbol")
+	}
+}
+
+func TestScanWalksDeepSourceOffTheStack(t *testing.T) {
+	const depth = 1_000_000
+	source := []byte("package p\nvar x = " + strings.Repeat("(", depth) + "f(1)" + strings.Repeat(")", depth) + "\n")
+	p, _, roots, descend := scanCase()
+	defer p.Close()
+	nodes, ok := p.Scan(source, roots, descend)
+	if !ok || len(nodes) == 0 || string(source[nodes[0].Start:nodes[0].End]) != "f(1)" || int(nodes[0].Next) != len(nodes) {
+		t.Fatalf("scan: %v, %d nodes", ok, len(nodes))
+	}
+	tree, ok := goLanguage.Scratch(source)
+	if !ok || len(tree) < 3*depth || int(tree[0].Next) != len(tree) {
+		t.Fatalf("scratch: %v, %d nodes", ok, len(tree))
 	}
 }
 
