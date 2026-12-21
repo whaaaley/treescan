@@ -7,7 +7,7 @@
 </p>
 
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
-A Go program that matches code across many files, such as [canon](https://github.com/whaaaley/canon), uses it to parse each file fast and allocate nothing on its hot paths.
+A Go program that matches code across many files, such as [canon](https://github.com/whaaaley/canon), uses it to parse each file fast, with no Go heap allocation once its parser is warm.
 
 It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
 It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
@@ -76,12 +76,12 @@ The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
 - One 1.9 MB file: treescan took 0.31 s, go-tree-sitter 0.75 s and gotreesitter 0.35 s.
   treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
 
-Its hot paths allocate nothing.
+Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
 The two benchmarks below both read one file of 41 lines: a package line, then 40 lines each naming `panic`, `Fatal` and `Print` inside a string.
 
 - `BenchmarkScan` parses it and walks for `call_expression`: a median 163,567 ns/op.
 - `BenchmarkParse` parses it with nothing to walk: 138,197 ns/op.
-- So the walk takes 16% of a scan, and neither benchmark allocates.
+- So the walk takes 16% of a scan, and neither benchmark makes a Go heap allocation.
 
 `scripts/walk-share.sh` measures this share by running the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
 Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
