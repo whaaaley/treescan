@@ -7,6 +7,7 @@
 </p>
 
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
+A Go program that matches code across many files, such as [canon](https://github.com/whaaaley/canon), uses it to parse each file fast and allocate nothing on its hot paths.
 
 It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
 It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
@@ -19,16 +20,40 @@ treescan needs cgo and a C compiler:
 go get github.com/whaaaley/treescan
 ```
 
+Each language comes from its tree-sitter grammar's Go module, which you add the same way, such as Go's:
+
+```sh
+go get github.com/tree-sitter/tree-sitter-go
+```
+
 Built with `CGO_ENABLED=0`, it still compiles: `Available` is false and `Scan` parses nothing.
 
 ## Usage
 
+This program parses one Go file and prints how many nodes it copied out:
+
 ```go
-lang := treescan.Load(golang.Language())
-p := treescan.NewParser(lang)
-defer p.Close()
-nodes, ok := p.Scan(source, roots, descend)
+package main
+
+import (
+	"fmt"
+
+	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
+	"github.com/whaaaley/treescan"
+)
+
+func main() {
+	lang := treescan.Load(golang.Language())
+	p := treescan.NewParser(lang)
+	defer p.Close()
+	source := []byte("package main\n\nfunc main() {}\n")
+	nodes, ok := p.Scan(source, nil, nil)
+	fmt.Println(len(nodes), ok)
+}
 ```
+
+It prints `13 true`.
+`Scan` takes the source and two lists, `roots` and `descend`, here nil.
 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
 Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree.
