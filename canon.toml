@@ -257,7 +257,7 @@ The root holds the package's own files, with .github, .hooks (the git hooks core
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes"]
 kind = "file"
 forbidden = true
 why = """
