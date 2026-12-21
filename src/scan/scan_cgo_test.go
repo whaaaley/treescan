@@ -54,16 +54,11 @@ func TestScanHandsBackMarkedSubtrees(t *testing.T) {
 }
 
 func TestScanMarksNamedAndExtraNodesAndPassesOverExtraOnes(t *testing.T) {
-	lang := goLanguage
-	roots := make([]bool, lang.Symbols())
-	descend := make([]bool, lang.Symbols())
-	for sym := range lang.Symbols() {
-		name := lang.Name(uint16(sym))
-		roots[sym] = (name == "call_expression" || name == "comment") && lang.Named(uint16(sym))
-		descend[sym] = true
-	}
-	p := NewParser(lang)
+	p, _, roots, descend := scanCase()
 	defer p.Close()
+	for sym := range goLanguage.Symbols() {
+		roots[sym] = roots[sym] || goLanguage.Name(uint16(sym)) == "comment"
+	}
 	source := []byte("package p\nvar x = f(1, /* c */ 2)\nfunc g() {\n\t// d\n}\n")
 	nodes, ok := p.Scan(source, roots, descend)
 	if !ok {
@@ -82,8 +77,8 @@ func TestScanMarksNamedAndExtraNodesAndPassesOverExtraOnes(t *testing.T) {
 	}
 	want := map[string][2]bool{"f(1, /* c */ 2)": {true, false}, "f": {true, false}, "(": {false, false}, "/* c */": {true, true}}
 	for text, named := range want {
-		if flags[text] != named {
-			t.Errorf("%q: named and extra %v, want %v", text, flags[text], named)
+		if got, found := flags[text]; !found || got != named {
+			t.Errorf("%q: copied %v, named and extra %v, want %v", text, found, got, named)
 		}
 	}
 }
