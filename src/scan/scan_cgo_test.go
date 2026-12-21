@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unsafe"
 
 	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
 )
@@ -99,6 +100,20 @@ func TestScanRefusesMasksOfTheWrongLength(t *testing.T) {
 				}
 			}()
 			p.Scan(source, c[0], c[1])
+		}()
+	}
+}
+
+func TestLoadRefusesIncompatibleGrammar(t *testing.T) {
+	for _, version := range []uint32{12, 16} {
+		grammar := [4]uint32{version}
+		func() {
+			defer func() {
+				if said, _ := recover().(string); !strings.Contains(said, "ABI version is") {
+					t.Errorf("ABI version %d: Load said %q, want a refusal naming the versions", version, said)
+				}
+			}()
+			Load(unsafe.Pointer(&grammar))
 		}()
 	}
 }

@@ -3,7 +3,7 @@
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 
 It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
-It reads any grammar's `TSLanguage` pointer, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
+It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
 
 ## Install
 

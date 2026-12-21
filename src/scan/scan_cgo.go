@@ -8,12 +8,18 @@ package scan
 */
 import "C"
 
-import "unsafe"
+import (
+	"fmt"
+	"unsafe"
+)
 
 const Available = true
 
 func Load(pointer unsafe.Pointer) *Language {
 	lang := (*C.TSLanguage)(pointer)
+	if v := C.ts_language_abi_version(lang); v < C.TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION || v > C.TREE_SITTER_LANGUAGE_VERSION {
+		panic(fmt.Sprintf("treescan: the grammar's ABI version is %d, and this tree-sitter runtime loads %d to %d", v, C.TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION, C.TREE_SITTER_LANGUAGE_VERSION))
+	}
 	count := int(C.ts_language_symbol_count(lang))
 	l := &Language{pointer: pointer, names: make([]string, count), named: make([]bool, count)}
 	for i := range count {

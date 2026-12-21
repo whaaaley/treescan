@@ -9,7 +9,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Load a grammar once
 
-- Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`.
+- Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`. Load panics on a grammar built for an ABI version outside 13 to 15, which this tree-sitter runtime cannot load.
 - Keep the `*Language` for the program's life. `Symbols()` gives the number of symbols, `Name(symbol)` its grammar name, and `Named(symbol)` whether it is named.
 
 ## Scan a file
