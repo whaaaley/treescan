@@ -47,6 +47,12 @@ behavior = "treescan's release step prints nothing for a later job"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "treescan checks commits with the motto release it pins"
+[files."scripts/bench.sh"]
+
+[[files."scripts/bench.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
 [[files."scripts/check".0a535eb19652]]
@@ -78,3 +84,15 @@ behavior = "scripts/check runs treescan's own lint, test and rule checks"
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
+[files."scripts/third-party.sh"]
+
+[[files."scripts/third-party.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/walk-share.sh"]
+
+[[files."scripts/walk-share.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"

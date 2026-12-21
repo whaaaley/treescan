@@ -108,6 +108,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 canon.toml                    the repository's rules
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files treescan keeps in step with its sibling projects
+.gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  the comparison's medians
 results.svg                   the comparison's chart
 results-size.svg              the lines-of-code chart, written by scripts/loc.sh

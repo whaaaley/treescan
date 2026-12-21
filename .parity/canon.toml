@@ -1,3 +1,3 @@
 reference = "../canon"
 swaps = [{ from = "canon", to = "treescan" }]
-include = [".hooks/**", "scripts/loc.sh", "scripts/check", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "scripts/ci/**", "LICENSE"]
+include = [".hooks/**", "scripts/**", ".gitattributes", ".gitignore", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "LICENSE"]

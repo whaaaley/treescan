@@ -47,6 +47,18 @@ behavior = "treescan's release step prints nothing for a later job"
 why = "motto runs its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "treescan checks commits with the motto release it pins"
+[files."scripts/bench"]
+
+[[files."scripts/bench".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/bench.sh"]
+
+[[files."scripts/bench.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
 [[files."scripts/check".2b7a526f6938]]
@@ -84,3 +96,15 @@ behavior = "scripts/check runs treescan's own lint, test and rule checks"
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "treescan's chart shows treescan alone"
+[files."scripts/third-party.sh"]
+
+[[files."scripts/third-party.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/walk-share.sh"]
+
+[[files."scripts/walk-share.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
