@@ -47,3 +47,34 @@ behavior = "treescan's release step prints nothing for a later job"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "treescan checks commits with the motto release it pins"
+[files."scripts/check"]
+
+[[files."scripts/check".0a535eb19652]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".2b7a526f6938]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".41541e376453]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".c37fcd9af8f8]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".e091d7ab73cb]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".f9573db31955]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"

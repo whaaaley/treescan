@@ -66,6 +66,57 @@ behavior = "treescan releases as a Go library"
 why = "treescan is a library, so a release is a tag the Go proxy serves, with no binaries and no tag for a later job."
 verdict = "project"
 behavior = "treescan releases as a Go library"
+[files."scripts/check"]
+
+[[files."scripts/check".2366a94f8323]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".5fddb6ce4342]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".61f739d705f7]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".83b74da97f39]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".96d32c03afc6]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".a3b96bec141c]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".b065b70ed553]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".b4c525ea14fd]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".c4ff3204956f]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".f1ad7ef097e9]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
 [files."scripts/loc.sh"]
 
 [[files."scripts/loc.sh".86390b9d2877]]
