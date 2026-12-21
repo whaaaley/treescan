@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"debug/buildinfo"
 	"encoding/json"
 	"fmt"
@@ -284,8 +285,8 @@ var readLoad = func() float64 {
 			return 0
 		}
 	}
-	first, _, _ := strings.Cut(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(text)), "{")), " ")
-	value, err := strconv.ParseFloat(first, 64)
+	first, _, _ := bytes.Cut(bytes.TrimSpace(bytes.TrimPrefix(bytes.TrimSpace(text), []byte("{"))), []byte(" "))
+	value, err := strconv.ParseFloat(string(first), 64)
 	if err != nil {
 		return 0
 	}
