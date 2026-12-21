@@ -59,7 +59,7 @@ func TestScanMarksNamedAndExtraNodesAndPassesOverExtraOnes(t *testing.T) {
 	for sym := range goLanguage.Symbols() {
 		roots[sym] = roots[sym] || goLanguage.Name(uint16(sym)) == "comment"
 	}
-	source := []byte("package p\nvar x = f(1, /* c */ 2)\nfunc g() {\n\t// d\n}\n")
+	source := []byte("package p\nvar x = f(1, /* c */ 2)\nfunc g() {\n\t/* d */\n}\n")
 	nodes, ok := p.Scan(source, roots, descend)
 	if !ok {
 		t.Fatal("did not parse")
