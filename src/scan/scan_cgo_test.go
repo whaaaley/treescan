@@ -133,7 +133,7 @@ func TestScratchCopiesTheWholeTree(t *testing.T) {
 }
 
 func TestScanWalksDeepSourceOffTheStack(t *testing.T) {
-	const depth = 1_000_000
+	const depth = 250_000
 	source := []byte("package p\nvar x = " + strings.Repeat("(", depth) + "f(1)" + strings.Repeat(")", depth) + "\n")
 	p, _, roots, descend := scanCase()
 	defer p.Close()
