@@ -65,18 +65,24 @@ The competitors live only in `src/bench`, its own Go module, so they never enter
 
 ## Project structure
 
-```text
-treescan/
-  SKILL.md                    agent skill for calling treescan
-  treescan.go                 re-exports src/scan at the import path github.com/whaaaley/treescan
-  src/scan/                   the package, with a test beside each file
+```
+treescan.go                   re-exports src/scan at the import path github.com/whaaaley/treescan
+src/
+  scan/                       the package, with a test beside each file
     scan.c, scan.h            the walk, compiled in one file with the runtime
-  src/bench/                  the comparison, its own Go module: one runner per library and the harness
-  results.json, results*.svg  the comparison's medians and chart, and the lines-of-code chart
-  third_party/                tree-sitter's runtime at the version pins.toml pins, with its license
-  scripts/                    check, loc.sh, bench.sh, walk-share.sh and third-party.sh
-  .github/workflows/          check.yaml and release.yaml
-  canon.toml                  the repository's rules
+  bench/                      the comparison, its own Go module: one runner per library and the harness
+third_party/                  tree-sitter's runtime at the version pins.toml pins, with its license
+SKILL.md                      agent skill for calling treescan
+AGENTS.md, CLAUDE.md          links to this README, for coding agents
+canon.toml                    the repository's rules
+.hooks/                       the maintainer's Git hooks
+.parity/                      which files treescan keeps in step with its sibling projects
+results.json                  the comparison's medians
+results.svg                   the comparison's chart
+results-size.svg              the lines-of-code chart, written by scripts/loc.sh
+scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-party.sh
+.github/
+  workflows/                  check.yaml and release.yaml
 ```
 
 ## Testing instructions
