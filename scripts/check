@@ -23,7 +23,7 @@ coverage() {
 }
 
 decisions() {
-  canon check
+  go run github.com/whaaaley/canon@latest check
 }
 
 # The chart is measured from the newest release: treescan's row names that tag and the commit it points at.
