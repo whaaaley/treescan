@@ -105,8 +105,9 @@ func TestScanCrossesIntoCOnce(t *testing.T) {
 	p, source, roots, descend := scanCase()
 	defer p.Close()
 	before := runtime.NumCgoCall()
-	if _, ok := p.Scan(source, roots, descend); !ok || runtime.NumCgoCall()-before != 1 {
-		t.Fatalf("a scan crossed into C %d times, want once", runtime.NumCgoCall()-before)
+	_, ok := p.Scan(source, roots, descend)
+	if crossed := runtime.NumCgoCall() - before; !ok || crossed != 1 {
+		t.Fatalf("a scan parsed %v and crossed into C %d times, want a parse and one crossing", ok, crossed)
 	}
 }
 
