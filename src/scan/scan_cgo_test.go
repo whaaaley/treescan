@@ -3,6 +3,7 @@
 package scan
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -109,8 +110,9 @@ func TestLoadRefusesIncompatibleGrammar(t *testing.T) {
 		grammar := [4]uint32{version}
 		func() {
 			defer func() {
-				if said, _ := recover().(string); !strings.Contains(said, "ABI version is") {
-					t.Errorf("ABI version %d: Load said %q, want a refusal naming the versions", version, said)
+				want := fmt.Sprintf("treescan: the grammar's ABI version is %d, and this tree-sitter runtime loads 13 to 15", version)
+				if said, _ := recover().(string); said != want {
+					t.Errorf("Load said %q, want %q", said, want)
 				}
 			}()
 			Load(unsafe.Pointer(&grammar))
