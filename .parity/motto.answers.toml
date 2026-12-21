@@ -27,11 +27,6 @@ why = "The comments describe each project's own jobs and what it ships."
 verdict = "project"
 behavior = "treescan's release waits on its check jobs"
 
-[[files.".github/workflows/release.yaml".3b1259c29be9]]
-why = "treescan is a library, so its release step needs no tag output for a later job."
-verdict = "project"
-behavior = "treescan's release step prints nothing for a later job"
-
 [[files.".github/workflows/release.yaml".9c060351bb44]]
 why = "The comments describe each project's own jobs and what it ships."
 verdict = "project"
@@ -41,9 +36,14 @@ behavior = "treescan's release is a tag the Go proxy serves"
 why = "treescan is a library, so its release step needs no tag output for a later job."
 verdict = "project"
 behavior = "treescan's release step prints nothing for a later job"
+
+[[files.".github/workflows/release.yaml".d276007878a0]]
+why = "treescan is a library, so its release step needs no tag output for a later job."
+verdict = "project"
+behavior = "treescan's release step prints nothing for a later job"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".fac028c25acf]]
+[[files.".hooks/commit-msg".ff1017a1be46]]
 why = "motto runs its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "treescan checks commits with the motto release it pins"
