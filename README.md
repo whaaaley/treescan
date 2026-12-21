@@ -1,5 +1,11 @@
 # treescan
 
+<p align="center">
+  <a href="https://github.com/whaaaley/treescan/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/treescan/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/whaaaley/treescan"><img src="https://pkg.go.dev/badge/github.com/whaaaley/treescan.svg" alt="Go Reference"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
+
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 
 It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
