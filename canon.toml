@@ -410,10 +410,11 @@ Files under .github/ are .yaml workflows under .github/workflows/, with no .yml 
 
 [[rule]]
 title = "Every test pins its allocations"
-paths = ["src/**/*_test.go"]
+paths = ["src/**/*_test.go", "!src/bench/run/**"]
 claims = [{ op = "contains", value = "testing.AllocsPerRun(", each = true }]
 why = """
 treescan is called in loops by programs not yet written, so how much each function allocates is part of what it promises, and every test file pins it with testing.AllocsPerRun.
+A benchmark runner runs once per measurement, and the comparison measures its peak memory itself, so its tests pin only what it prints.
 """
 
 # Go layout
