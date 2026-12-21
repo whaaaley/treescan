@@ -37,4 +37,5 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Check changes
 
-Run `scripts/check lint`, `test`, `coverage`, `decisions`, `github`, `chart` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, and `scripts/walk-share.sh` measures the walk's share of a scan.
+Run `scripts/check lint`, `test`, `coverage`, `decisions`, `github`, `chart` and `third-party` before a commit.
+`chart` fails on your machine until `results.json` measures the newest release tag, while CI accepts any release tag it names, so a failing `chart` after a release asks for `scripts/bench.sh` on the benchmark machine, not a code change. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, and `scripts/walk-share.sh` measures the walk's share of a scan.
