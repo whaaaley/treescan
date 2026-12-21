@@ -86,6 +86,11 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
+[[files."scripts/check".203345da98a8]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
 [[files."scripts/check".2366a94f8323]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
@@ -107,11 +112,6 @@ verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
 [[files."scripts/check".96d32c03afc6]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs treescan's own lint, test and rule checks"
-
-[[files."scripts/check".a3b96bec141c]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
