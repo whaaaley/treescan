@@ -14,23 +14,20 @@ It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 1
 
 ## Install
 
-treescan needs cgo and a C compiler:
+treescan needs cgo and a C compiler.
+Add it to a Go module, with the tree-sitter grammar's Go module of each language you parse, such as Go's:
 
 ```sh
-go get github.com/whaaaley/treescan
-```
-
-Each language comes from its tree-sitter grammar's Go module, which you add the same way, such as Go's:
-
-```sh
-go get github.com/tree-sitter/tree-sitter-go
+go mod init example
+go get github.com/whaaaley/treescan github.com/tree-sitter/tree-sitter-go
 ```
 
 Built with `CGO_ENABLED=0`, it still compiles: `Available` is false and `Scan` parses nothing.
 
 ## Usage
 
-This program parses one Go file and prints how many nodes it copied out:
+Save this program as `main.go` in that module and run `go run .`.
+It parses one Go file and prints how many nodes it copied out:
 
 ```go
 package main
