@@ -55,7 +55,7 @@ The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
   treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
 
 Its hot paths allocate nothing.
-The two benchmarks below both read one file of 40 lines, each naming `panic`, `Fatal` and `Print` inside a string.
+The two benchmarks below both read one file of 41 lines: a package line, then 40 lines each naming `panic`, `Fatal` and `Print` inside a string.
 
 - `BenchmarkScan` parses it and walks for `call_expression`: a median 163,567 ns/op.
 - `BenchmarkParse` parses it with nothing to walk: 138,197 ns/op.
@@ -101,6 +101,7 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
 - `scripts/check test` runs `go test ./...`.
 - `scripts/check coverage` fails when any statement is uncovered.
 - `scripts/check decisions` checks the files against the rules in `canon.toml`.
+- `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 - `scripts/check chart` checks that `results.json` measures the newest release tag and its commit.
 - `scripts/check third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
 
