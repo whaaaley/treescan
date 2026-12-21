@@ -53,6 +53,41 @@ func TestScanHandsBackMarkedSubtrees(t *testing.T) {
 	}
 }
 
+func TestScanMarksNamedAndExtraNodesAndPassesOverExtraOnes(t *testing.T) {
+	lang := goLanguage
+	roots := make([]bool, lang.Symbols())
+	descend := make([]bool, lang.Symbols())
+	for sym := range lang.Symbols() {
+		name := lang.Name(uint16(sym))
+		roots[sym] = (name == "call_expression" || name == "comment") && lang.Named(uint16(sym))
+		descend[sym] = true
+	}
+	p := NewParser(lang)
+	defer p.Close()
+	source := []byte("package p\nvar x = f(1, /* c */ 2)\nfunc g() {\n\t// d\n}\n")
+	nodes, ok := p.Scan(source, roots, descend)
+	if !ok {
+		t.Fatal("did not parse")
+	}
+	var tops []string
+	for at := 0; at < len(nodes); at = int(nodes[at].Next) {
+		tops = append(tops, string(source[nodes[at].Start:nodes[at].End]))
+	}
+	if !slices.Equal(tops, []string{"f(1, /* c */ 2)"}) {
+		t.Fatalf("roots %q, want the call alone, since a comment inside a body is passed over", tops)
+	}
+	flags := map[string][2]bool{}
+	for _, node := range nodes {
+		flags[string(source[node.Start:node.End])] = [2]bool{node.Named, node.Extra}
+	}
+	want := map[string][2]bool{"f(1, /* c */ 2)": {true, false}, "f": {true, false}, "(": {false, false}, "/* c */": {true, true}}
+	for text, named := range want {
+		if flags[text] != named {
+			t.Errorf("%q: named and extra %v, want %v", text, flags[text], named)
+		}
+	}
+}
+
 func TestScratchCopiesTheWholeTree(t *testing.T) {
 	source := []byte("package p\nvar x = f(1)\n")
 	nodes, ok := goLanguage.Scratch(source)
