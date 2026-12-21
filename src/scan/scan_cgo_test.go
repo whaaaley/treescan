@@ -152,6 +152,15 @@ func TestScanRefusesMasksOfTheWrongLength(t *testing.T) {
 	}
 }
 
+func TestLoadAcceptsEveryCompatibleGrammar(t *testing.T) {
+	for _, version := range []uint32{13, 14, 15} {
+		grammar := [4]uint32{version}
+		if lang := Load(unsafe.Pointer(&grammar)); lang.Symbols() != 0 {
+			t.Errorf("version %d loaded %d symbols from a grammar holding none", version, lang.Symbols())
+		}
+	}
+}
+
 func TestLoadRefusesIncompatibleGrammar(t *testing.T) {
 	for _, version := range []uint32{12, 16} {
 		grammar := [4]uint32{version}
