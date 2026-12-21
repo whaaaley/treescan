@@ -83,6 +83,23 @@ func TestScanMarksNamedAndExtraNodesAndPassesOverExtraOnes(t *testing.T) {
 	}
 }
 
+func TestScanSearchesOnlyTheSubtreesDescendMarks(t *testing.T) {
+	p, _, roots, descend := scanCase()
+	defer p.Close()
+	for sym := range goLanguage.Symbols() {
+		descend[sym] = goLanguage.Name(uint16(sym)) != "function_declaration"
+	}
+	source := []byte("package p\nvar x = f()\nfunc g() { h() }\n")
+	nodes, ok := p.Scan(source, roots, descend)
+	var calls []string
+	for at := 0; at < len(nodes); at = int(nodes[at].Next) {
+		calls = append(calls, string(source[nodes[at].Start:nodes[at].End]))
+	}
+	if !ok || !slices.Equal(calls, []string{"f()"}) {
+		t.Fatalf("calls %q, want only the one outside the function Scan may not descend into", calls)
+	}
+}
+
 func TestScratchCopiesTheWholeTree(t *testing.T) {
 	source := []byte("package p\nvar x = f(1)\n")
 	nodes, ok := goLanguage.Scratch(source)
