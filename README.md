@@ -26,8 +26,8 @@ Built with `CGO_ENABLED=0`, it still compiles: `Available` is false and `Scan` p
 
 ## Usage
 
-Save this program as `main.go` in that module and run `go run .`.
-It parses one Go file and prints how many nodes it copied out:
+Save this program as `main.go` in that module.
+Run it with `go run .`, and it parses one Go file and prints how many nodes it copied out:
 
 ```go
 package main
