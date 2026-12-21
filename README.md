@@ -31,10 +31,13 @@ nodes, ok := p.Scan(source, roots, descend)
 ```
 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
-Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree; `Scan` panics on any other length.
-Each `Node` holds its symbol, whether it is named or extra, its byte range, and `Next`, the index just past its own subtree, so a caller can step from one root to the next.
+Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree.
+Built with cgo, `Scan` panics on any other length.
+Each `Node` holds its symbol, its byte range, and whether it is named or extra, tree-sitter's word for a node such as a comment that can appear anywhere.
+It also holds `Next`, the index just past its own subtree, so a caller can step from one root to the next.
 A root inside another root is copied once, as part of the outer one: step through every node to find it.
-The nodes stay valid only until the next `Scan` or `Close` on that parser, so copy any you keep; `Scan` on a closed parser panics.
+The nodes stay valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
+`Scan` on a closed parser panics.
 
 ## Performance
 
@@ -52,7 +55,7 @@ The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
   treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
 
 Its hot paths allocate nothing.
-The charted source is a file of 40 lines, each naming `panic`, `Fatal` and `Print` inside a string, which the two benchmarks below both read.
+The two benchmarks below both read one file of 40 lines, each naming `panic`, `Fatal` and `Print` inside a string.
 
 - `BenchmarkScan` parses it and walks for `call_expression`: a median 163,567 ns/op.
 - `BenchmarkParse` parses it with nothing to walk: 138,197 ns/op.
