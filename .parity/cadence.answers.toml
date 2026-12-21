@@ -47,6 +47,18 @@ behavior = "treescan's release step prints nothing for a later job"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "treescan checks commits with the motto release it pins"
+[files."docs/benchmarks.md"]
+
+[[files."docs/benchmarks.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."docs/reference.md"]
+
+[[files."docs/reference.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"
 [files."scripts/bench.sh"]
 
 [[files."scripts/bench.sh".file]]

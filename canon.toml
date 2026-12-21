@@ -469,7 +469,7 @@ A query does more than collecting one node kind needs; the cursor walk is the sh
 
 [[rule]]
 title = "Markdown is README and SKILL at the root, and lowercase docs"
-paths = ["**/*.md", "!README.md", "!SKILL.md", "!AGENTS.md", "!CLAUDE.md", "!third_party/**"]
+paths = ["**/*.md", "!README.md", "!SKILL.md", "!AGENTS.md", "!CLAUDE.md", "!docs/benchmarks.md", "!third_party/**"]
 kind = "file"
 forbidden = true
 why = """
