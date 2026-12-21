@@ -9,7 +9,8 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Load a grammar once
 
-- Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`. Load panics on a grammar built for an ABI version outside 13 to 15, which this tree-sitter runtime cannot load.
+- Pass a grammar's `TSLanguage` pointer to `treescan.Load`, such as `golang.Language()` from `github.com/tree-sitter/tree-sitter-go/bindings/go`.
+  Add the grammar with `go get github.com/tree-sitter/tree-sitter-go`, the module root, since `go get` on the `bindings/go` path picks an old pseudo-version that does not build. Load panics on a grammar built for an ABI version outside 13 to 15, which this tree-sitter runtime cannot load.
 - Keep the `*Language` for the program's life. `Symbols()` gives the number of symbols, `Name(symbol)` its grammar name, and `Named(symbol)` whether it is named.
 
 ## Scan a file
@@ -36,4 +37,4 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 
 ## Check changes
 
-Run `scripts/check lint`, `test`, `coverage`, `decisions`, `chart` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, and `scripts/walk-share.sh` measures the walk's share of a scan.
+Run `scripts/check lint`, `test`, `coverage`, `decisions`, `github`, `chart` and `third-party` before a commit. `scripts/bench.sh` reruns the comparison and rewrites `results.json` and `results.svg`, and `scripts/walk-share.sh` measures the walk's share of a scan.
