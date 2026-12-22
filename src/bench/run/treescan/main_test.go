@@ -54,4 +54,9 @@ func TestScanGivesOnlyTheNodesAskedFor(t *testing.T) {
 	if name, text := lang.Name(nodes[0].Symbol), string(source[nodes[0].Start:nodes[0].End]); name != "call_expression" || text != "f(1)" {
 		t.Fatalf("scanned the %s %q, want the call f(1)", name, text)
 	}
+	for _, n := range nodes {
+		if n.Start < nodes[0].Start || n.End > nodes[0].End {
+			t.Fatalf("scanned %q, outside the call", source[n.Start:n.End])
+		}
+	}
 }
