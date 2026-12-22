@@ -49,12 +49,12 @@ hits = ["version = 3\n\n[[rule]]\n"]
 misses = ["# Docs\n\n[[rule]]\n"]
 
 [patterns.older-format]
-regex = '(?i)\bolder[ ](canon|decide|version|format)'
-hits = ["skip older canon files\n", "reads an Older Format\n"]
+regex = '(?i)\bolder[ ](treescan|version|format)'
+hits = ["skip older treescan files\n", "reads an Older Format\n"]
 misses = ["older files are listed first\n"]
 
 [patterns.previous-format]
-regex = '(?i)previous[ ](canon|decide|version|format)'
+regex = '(?i)previous[ ](treescan|version|format)'
 hits = ["the previous version of the file\n"]
 misses = ["previous rule wins\n"]
 
