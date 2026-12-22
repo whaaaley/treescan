@@ -29,7 +29,7 @@ Import `github.com/whaaaley/treescan`. Every call goes through the root package,
 - A `Node` holds `Symbol`, `Named`, `Extra`, the byte range `Start` to `End`, and `Next`, the index just past its own subtree.
 - `nodes[at].Kids(nodes, at)` yields the index of each direct child.
 - Slice `source[n.Start:n.End]` for a node's text.
-- `lang.Scratch(source)` parses once with a parser the `Language` keeps, and returns a copy of every node of the tree; it serves one-off parses, such as a pattern's own source, and takes a lock, so keep `Scan` for the hot path.
+- `lang.Scratch(source)` parses once with a parser the `Language` keeps, and returns a copy of every node of the tree and, as `Scan` does, whether it parsed; it serves one-off parses, such as a pattern's own source, and takes a lock, so keep `Scan` for the hot path.
 
 ## Builds without cgo
 
