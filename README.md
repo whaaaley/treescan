@@ -67,7 +67,7 @@ The nodes stay valid only until the next `Scan` or `Close` on that parser, so co
 
 <img src="results-memory.svg" width="100%" alt="Peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
 
-Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same calls.
+Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same number of calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
 treescan parses and walks in C, and hands back only the calls.

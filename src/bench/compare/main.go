@@ -213,8 +213,8 @@ func versionOf(l library) (string, string) {
 }
 
 func spreadOf(values []float64) spread {
-	sorted := slices.Sorted(slices.Values(values))
-	return spread{sorted[0], sorted[len(sorted)/2], sorted[len(sorted)-1]}
+	sorted, n := slices.Sorted(slices.Values(values)), len(values)
+	return spread{sorted[0], (sorted[(n-1)/2] + sorted[n/2]) / 2, sorted[n-1]}
 }
 
 type metric struct {
@@ -240,7 +240,7 @@ func draw(out results, m metric) string {
 		`<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>`,
 		fmt.Sprintf(`<text x="0" y="16" class="title">%s</text>`, m.title),
 		fmt.Sprintf(`<text x="%d" y="16" text-anchor="end" class="label">%s</text>`, width, subtitle),
-		`<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same calls.</text>`,
+		`<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>`,
 	}
 	y := 48
 	for _, w := range out.Workloads {

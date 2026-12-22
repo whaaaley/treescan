@@ -2,7 +2,7 @@
 <style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
 <text x="0" y="16" class="title">Time of treescan, go-tree-sitter and gotreesitter</text>
 <text x="720" y="16" text-anchor="end" class="label">Median of 15 runs, go1.27.5 on darwin arm64</text>
-<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same calls.</text>
+<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>
 <text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40000 calls</text>
 <text x="0" y="98" class="heading">Time, in ms (shorter is faster)</text>
 <text x="0" y="117" class="label">treescan v0.2.6</text>
