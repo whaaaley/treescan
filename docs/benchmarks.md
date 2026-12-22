@@ -17,7 +17,8 @@ The two benchmarks below both read one file of 41 lines: a package line, then 40
 - So the walk takes 16% of a scan, and neither benchmark makes a Go heap allocation.
 
 `scripts/walk-share.sh` measures this share by running the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
-Unpinned runs of five varied from 6% to 20% on this machine, while three separate pinned runs of the script all agreed within a single point.
+Without pinning, runs of five varied from 6% to 20%, while three runs of the script agreed within one percentage point.
+Other work on the machine still shifts the share: at a load of 35, three runs of the script gave 14%, 18% and 20%, so run it with nothing else running.
 
 ## Compare libraries
 
