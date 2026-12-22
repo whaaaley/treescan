@@ -108,7 +108,7 @@ Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesi
 ```
 treescan.go                   re-exports src/scan at the import path github.com/whaaaley/treescan
 src/
-  scan/                       the package, with a test beside each file
+  scan/                       the package and its tests, with files for builds with and without cgo
     scan.c, scan.h            the walk, compiled in one file with the runtime
   bench/                      the comparison, its own Go module: one runner per library and the harness
 third_party/                  tree-sitter's runtime at the version pins.toml pins, with its license
