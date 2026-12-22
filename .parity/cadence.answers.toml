@@ -59,6 +59,12 @@ behavior = "what each project's long-form docs say"
 why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
 verdict = "project"
 behavior = "what each project's long-form docs say"
+[files."scripts/bench"]
+
+[[files."scripts/bench".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/bench.sh"]
 
 [[files."scripts/bench.sh".file]]
@@ -96,6 +102,18 @@ behavior = "scripts/check runs treescan's own lint, test and rule checks"
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
+[files."scripts/compared"]
+
+[[files."scripts/compared".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".9132f02ca591]]
+why = "Each project counts its own files and the competitors it is compared with."
+verdict = "project"
+behavior = "which files and competitors scripts/loc.sh counts"
 [files."scripts/third-party.sh"]
 
 [[files."scripts/third-party.sh".file]]
