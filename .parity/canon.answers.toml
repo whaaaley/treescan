@@ -52,11 +52,6 @@ why = "treescan is a library with its own checks; it ships tags the Go proxy ser
 verdict = "project"
 behavior = "treescan releases as a Go library"
 
-[[files.".github/workflows/release.yaml".9a17d47986a4]]
-why = "treescan is a library, so a release is a tag the Go proxy serves, with no binaries and no tag for a later job."
-verdict = "project"
-behavior = "treescan releases as a Go library"
-
 [[files.".github/workflows/release.yaml".9c060351bb44]]
 why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
 verdict = "project"
@@ -64,6 +59,11 @@ behavior = "treescan releases as a Go library"
 
 [[files.".github/workflows/release.yaml".be89db11c0de]]
 why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
+[[files.".github/workflows/release.yaml".f7fb8e53bbc0]]
+why = "treescan is a library, so a release is a tag the Go proxy serves, with no binaries and no tag for a later job."
 verdict = "project"
 behavior = "treescan releases as a Go library"
 [files.".gitignore"]
