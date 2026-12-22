@@ -52,12 +52,12 @@ why = "treescan is a library, so its release step needs no tag output for a late
 verdict = "project"
 behavior = "treescan's release is a tag the Go proxy serves"
 
-[[files.".github/workflows/release.yaml".9fcfe295e59b]]
+[[files.".github/workflows/release.yaml".be89db11c0de]]
 why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
 verdict = "project"
 behavior = "treescan's release is a tag the Go proxy serves"
 
-[[files.".github/workflows/release.yaml".be89db11c0de]]
+[[files.".github/workflows/release.yaml".e7c24916ad40]]
 why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
 verdict = "project"
 behavior = "treescan's release is a tag the Go proxy serves"
