@@ -1,0 +1,2 @@
+reference = "../countersign"
+include = [".hooks/**", "docs/**", "scripts/**", ".gitattributes", ".gitignore", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "LICENSE"]

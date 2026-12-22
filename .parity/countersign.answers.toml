@@ -1,0 +1,172 @@
+[files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".11c88e9f5b8e]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".62272626868c]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".76ead5a69bda]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".97fc5ca92eef]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".cf64b4b4379f]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".d1ebb51e8505]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".db504c2ecd00]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+
+[[files.".github/workflows/check.yaml".e67a7da2e70d]]
+why = "treescan is a library that builds with and without cgo, so its CI also checks both builds and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI runs treescan's own checks"
+[files.".github/workflows/release.yaml"]
+
+[[files.".github/workflows/release.yaml".2382fcfc357a]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "treescan's release is a tag the Go proxy serves"
+
+[[files.".github/workflows/release.yaml".9c060351bb44]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "treescan's release is a tag the Go proxy serves"
+
+[[files.".github/workflows/release.yaml".9fcfe295e59b]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "treescan's release is a tag the Go proxy serves"
+
+[[files.".github/workflows/release.yaml".be89db11c0de]]
+why = "treescan is a library, so its release step needs no tag output for a later job, and its comments describe its own jobs."
+verdict = "project"
+behavior = "treescan's release is a tag the Go proxy serves"
+[files."docs/benchmarks.md"]
+
+[[files."docs/benchmarks.md".02c5a4f3605c]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".22e8532321de]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".37febd3f5c49]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".8956c70b4e8a]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".9e77a29ef3e5]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".dcb99df2754b]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/benchmarks.md".f222d4242c19]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."docs/reference.md"]
+
+[[files."docs/reference.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."scripts/bench"]
+
+[[files."scripts/bench".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/bench.sh"]
+
+[[files."scripts/bench.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/check"]
+
+[[files."scripts/check".2b7a526f6938]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".41541e376453]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".5944324b19bb]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".c37fcd9af8f8]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".e091d7ab73cb]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".f9573db31955]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+[files."scripts/compared"]
+
+[[files."scripts/compared".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".4dcfee5fef45]]
+why = "Line 3 names each repo's own code and the tools it is compared with."
+verdict = "project"
+behavior = "treescan charts only its own lines"
+[files."scripts/third-party.sh"]
+
+[[files."scripts/third-party.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/walk-share.sh"]
+
+[[files."scripts/walk-share.sh".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
