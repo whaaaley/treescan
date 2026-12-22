@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
 	golang "github.com/tree-sitter/tree-sitter-go/bindings/go"
@@ -52,9 +51,7 @@ func TestScanGivesOnlyTheNodesAskedFor(t *testing.T) {
 	if !ok || len(nodes) == 0 || int(nodes[0].Next) != len(nodes) {
 		t.Fatalf("scanned %v, %v, want the call alone", nodes, ok)
 	}
-	for _, n := range nodes {
-		if text := string(source[n.Start:n.End]); !strings.Contains("f(1)", text) {
-			t.Fatalf("scanned %q, outside the call", text)
-		}
+	if name, text := lang.Name(nodes[0].Symbol), string(source[nodes[0].Start:nodes[0].End]); name != "call_expression" || text != "f(1)" {
+		t.Fatalf("scanned the %s %q, want the call f(1)", name, text)
 	}
 }
