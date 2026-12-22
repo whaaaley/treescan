@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-code='*.go'; others='' # this project's files, then any projects to compare as name|files|repository|tag, split by spaces
+code='*.go'; others='go-tree-sitter|*.go|https://github.com/tree-sitter/go-tree-sitter|v0.24.0 gotreesitter|*.go|https://github.com/odvcencio/gotreesitter|v0.59.0' # this project's files, then any projects to compare as name|files|repository|tag, split by spaces
 check=; [ "${1:-}" != --check ] || { check=1; shift; }
 out=$(cd "${1:-$(dirname "$0")/..}" && pwd)
 cd "$(dirname "$0")/.."

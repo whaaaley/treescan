@@ -110,7 +110,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".9132f02ca591]]
+[[files."scripts/loc.sh".bf0759d4bf3a]]
 why = "Each project counts its own files and the competitors it is compared with."
 verdict = "project"
 behavior = "which files and competitors scripts/loc.sh counts"

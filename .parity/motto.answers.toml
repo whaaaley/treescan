@@ -110,7 +110,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".53acc4db810f]]
+[[files."scripts/loc.sh".382ed72dc34f]]
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "treescan's chart shows treescan alone"

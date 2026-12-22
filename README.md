@@ -63,7 +63,9 @@ The nodes stay valid only until the next `Scan` or `Close` on that parser, so co
 
 ## Performance
 
-<img src="results.svg" width="100%" alt="Time and peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
+<img src="results-time.svg" width="100%" alt="Time of treescan, go-tree-sitter and gotreesitter to parse Go and collect every call">
+
+<img src="results-memory.svg" width="100%" alt="Peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
 
 Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go.
@@ -79,10 +81,27 @@ The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
 Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
 [docs/benchmarks.md](docs/benchmarks.md) explains how to run treescan's Go benchmarks, measure the walk's share of a scan, and rerun the comparison.
 
-<img src="results-size.svg" width="100%" alt="Lines of code of treescan">
+<img src="results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
 
-`scripts/loc.sh` counts treescan's own lines of Go, tests included, without blanks, comments or generated code, so the whole package stays small enough to read in one sitting.
+`scripts/loc.sh` counts each library's lines of Go, tests included, without blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
+go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
+treescan's whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
+
+## Compared with other libraries
+
+[go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
+The tests in `src/bench` try each row on the library it describes:
+
+| | treescan | go-tree-sitter | gotreesitter |
+|---|---|---|---|
+| One call gives | a flat list of the nodes asked for | a tree | a tree |
+| Queries such as `(call_expression) @call` | no | yes | yes |
+| Reparses a source after an edit, from its old tree | no | yes | yes |
+| A source with a syntax error | refused | a tree with the error marked | a tree with the error marked |
+| A program built with `CGO_ENABLED=0` | builds, and parses nothing | does not build | parses |
+
+Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesitter where no C compiler is at hand.
 
 ## Project structure
 
@@ -102,7 +121,8 @@ canon.toml                    the repository's rules
 .parity/                      which files treescan keeps in step with its sibling projects
 .gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  the comparison's medians
-results.svg                   the comparison's chart
+results-time.svg              the comparison's time chart, drawn from results.json
+results-memory.svg            the comparison's memory chart, drawn from results.json
 results-size.svg              the lines-of-code chart, written by scripts/loc.sh
 scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-party.sh
 .github/

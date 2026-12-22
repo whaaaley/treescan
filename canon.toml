@@ -257,7 +257,7 @@ The root holds the package's own files, with .github, .hooks (the git hooks core
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!canon.toml", "!README.md", "!SKILL.md", "!results.json", "!results-time.svg", "!results-memory.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes"]
 kind = "file"
 forbidden = true
 why = """
@@ -444,7 +444,7 @@ claims = [
   { op = "contains", value = "found %d calls in %s, %s found %d" },
   { op = "contains", value = "for range runs + 1 {" },
   { op = "contains", value = "replace github.com/whaaaley/treescan => ../.." },
-  { op = "contains", value = "<img src=\"results.svg\"" },
+  { op = "contains", value = "<img src=\"results-time.svg\"" },
 ]
 why = """
 src/bench is its own Go module, so go-tree-sitter and gotreesitter never enter treescan's go.mod.

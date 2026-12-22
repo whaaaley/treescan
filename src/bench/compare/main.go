@@ -57,6 +57,14 @@ var libraries = []library{
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "--draw" {
+		text, err := os.ReadFile(filepath.Join(os.Args[2], "results.json"))
+		must(err)
+		var out results
+		must(json.Unmarshal(text, &out))
+		writeCharts(out, os.Args[2])
+		return
+	}
 	if len(os.Args) != 4 {
 		fail("usage: compare <runs> <output folder> <treescan checkout to build the runners from>")
 	}
@@ -94,8 +102,8 @@ func main() {
 	text, err := json.MarshalIndent(out, "", "  ")
 	must(err)
 	must(os.WriteFile(filepath.Join(os.Args[2], "results.json"), append(text, '\n'), 0o644))
-	must(os.WriteFile(filepath.Join(os.Args[2], "results.svg"), []byte(draw(out)), 0o644))
-	fmt.Println("wrote results.json and results.svg")
+	writeCharts(out, os.Args[2])
+	fmt.Println("wrote results.json and its two charts")
 }
 
 func writeWide(dir string, files int) {
@@ -209,49 +217,55 @@ func spreadOf(values []float64) spread {
 	return spread{sorted[0], sorted[len(sorted)/2], sorted[len(sorted)-1]}
 }
 
-func draw(out results) string {
+type metric struct {
+	file, title, heading, unit string
+	value                      func(row) float64
+}
+
+var metrics = []metric{
+	{"results-time.svg", "Time of treescan, go-tree-sitter and gotreesitter", "Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
+	{"results-memory.svg", "Peak memory of treescan, go-tree-sitter and gotreesitter", "Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
+}
+
+func writeCharts(out results, dir string) {
+	for _, m := range metrics {
+		must(os.WriteFile(filepath.Join(dir, m.file), []byte(draw(out, m)), 0o644))
+	}
+}
+
+func draw(out results, m metric) string {
 	const width, barX, barMax, barH, rowStep = 720, 130, 480.0, 14, 22
-	title := "treescan compared with go-tree-sitter and gotreesitter"
 	subtitle := fmt.Sprintf("Median of %d runs, %s on %s %s", out.Runs, out.Go, out.Platform, out.Arch)
 	lines := []string{
 		`<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>`,
-		fmt.Sprintf(`<text x="0" y="16" class="title">%s</text>`, title),
+		fmt.Sprintf(`<text x="0" y="16" class="title">%s</text>`, m.title),
 		fmt.Sprintf(`<text x="%d" y="16" text-anchor="end" class="label">%s</text>`, width, subtitle),
 		`<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same calls.</text>`,
-	}
-	metrics := []struct {
-		heading, unit string
-		value         func(row) float64
-	}{
-		{"Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
-		{"Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
 	}
 	y := 48
 	for _, w := range out.Workloads {
 		y += 26
 		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="section">%s, %.1f MB, %d calls</text>`, y, w.Name, float64(w.Bytes)/1e6, w.Rows[0].Calls))
-		for _, m := range metrics {
-			y += 24
-			lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="heading">%s</text>`, y, m.heading))
-			y += 8
-			longest := 0.0
-			for _, r := range w.Rows {
-				longest = max(longest, m.value(r))
+		y += 24
+		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="heading">%s</text>`, y, m.heading))
+		y += 8
+		longest := 0.0
+		for _, r := range w.Rows {
+			longest = max(longest, m.value(r))
+		}
+		for _, r := range w.Rows {
+			cls := "theirs"
+			if r.Library == "treescan" {
+				cls = "ours"
 			}
-			for _, r := range w.Rows {
-				cls := "theirs"
-				if r.Library == "treescan" {
-					cls = "ours"
-				}
-				lines = append(lines,
-					fmt.Sprintf(`<text x="0" y="%d" class="label">%s %s</text>`, y+11, r.Library, r.Version),
-					fmt.Sprintf(`<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" class="%s"/>`, barX+60, y, max(m.value(r)/longest*(barMax-60), 2.0), barH, cls),
-					fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%.1f %s</text>`, width, y+11, m.value(r), m.unit))
-				y += rowStep
-			}
+			lines = append(lines,
+				fmt.Sprintf(`<text x="0" y="%d" class="label">%s %s</text>`, y+11, r.Library, r.Version),
+				fmt.Sprintf(`<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" class="%s"/>`, barX+60, y, max(m.value(r)/longest*(barMax-60), 2.0), barH, cls),
+				fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%.1f %s</text>`, width, y+11, m.value(r), m.unit))
+			y += rowStep
 		}
 	}
-	head := fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s. %s">`, width, y+10, title, subtitle)
+	head := fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s. %s">`, width, y+10, m.title, subtitle)
 	return strings.Join(append(append([]string{head}, lines...), "</svg>", ""), "\n")
 }
 

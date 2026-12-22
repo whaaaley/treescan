@@ -110,3 +110,53 @@ func TestMaxLoadAllowsAnIdleMac(t *testing.T) {
 		t.Fatalf("maxLoad allocates %v times", allocs)
 	}
 }
+
+func TestLibrariesWithoutCgo(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.go"), []byte("package p\n\nvar a = f(1)\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	program := func(name, module, body string) string {
+		path := filepath.Join(t.TempDir(), name+".go")
+		text := "package main\n\nimport library \"" + module + "\"\n\nfunc main() { " + body + " }\n"
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{program("treescan", libraries[0].module, "println(library.Available)")}, "false"},
+		{[]string{program("binding", libraries[1].module, "library.NewParser().Close()")}, "undefined: library.NewParser"},
+		{[]string{"../run/gotreesitter", dir}, "1"},
+	} {
+		run := exec.Command("go", append([]string{"run"}, c.args...)...)
+		run.Env = append(os.Environ(), "CGO_ENABLED=0")
+		if text, _ := run.CombinedOutput(); !strings.HasSuffix(strings.TrimSpace(string(text)), c.want) {
+			t.Errorf("%s without cgo gave %s, want %s", c.args[0], text, c.want)
+		}
+	}
+}
+
+func TestDrawWritesBothCharts(t *testing.T) {
+	dir := t.TempDir()
+	rows := []row{{Library: "treescan", Version: "v1", Time: spread{Median: 2}, Memory: spread{Median: 3}}}
+	text, err := json.Marshal(results{Workloads: []workload{{Name: "w", Rows: rows}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "results.json"), text, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	args := os.Args
+	t.Cleanup(func() { os.Args = args })
+	os.Args = []string{"compare", "--draw", dir}
+	main()
+	for file, want := range map[string]string{"results-time.svg": "2.0 ms", "results-memory.svg": "3.0 MiB"} {
+		if chart, err := os.ReadFile(filepath.Join(dir, file)); err != nil || !strings.Contains(string(chart), want) {
+			t.Errorf("%s lacks %s: %v", file, want, err)
+		}
+	}
+}

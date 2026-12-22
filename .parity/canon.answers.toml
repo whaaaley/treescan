@@ -79,7 +79,7 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/benchmarks.md".2651ff32cf81]]
+[[files."docs/benchmarks.md".25d0d761a9a8]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -94,12 +94,12 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/benchmarks.md".62ce93a225ab]]
+[[files."docs/benchmarks.md".8c7fcbfef565]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/benchmarks.md".b96b726eb8cc]]
+[[files."docs/benchmarks.md".eb3b71a18225]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -129,11 +129,6 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
-[[files."scripts/check".203345da98a8]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs treescan's own lint, test and rule checks"
-
 [[files."scripts/check".2366a94f8323]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
@@ -159,6 +154,11 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
+[[files."scripts/check".a3b96bec141c]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
 [[files."scripts/check".b065b70ed553]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
@@ -180,7 +180,7 @@ verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".86390b9d2877]]
+[[files."scripts/loc.sh".834b27b6c39a]]
 why = "Line 3 is each repo's own settings line: treescan counts its Go and compares no other project."
 verdict = "project"
 behavior = "treescan charts only its own lines"
