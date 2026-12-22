@@ -18,7 +18,7 @@ The two benchmarks below both read one file of 41 lines: a package line, then 40
 
 `scripts/walk-share.sh` measures this share by running the two benchmarks in 25 alternating pairs, pinned to one core with `taskset`.
 Without pinning, runs of five varied from 6% to 20%, while three runs of the script agreed within one percentage point.
-Other work on the machine still shifts the share: at a load of 35, three runs of the script gave 14%, 18% and 20%, so run it with nothing else running.
+On a busy machine, whose one-minute load was 35 after the last run, three runs of the script gave 14%, 18% and 20%, so run it with nothing else running.
 
 ## Compare libraries
 
