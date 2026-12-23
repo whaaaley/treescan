@@ -129,11 +129,6 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
-[[files."scripts/check".0db35153d643]]
-why = "treescan alone compiles C from third_party, so its script puts a hash of those sources in the build's flags."
-verdict = "project"
-behavior = "Go does not track the C sources treescan includes; canon has none."
-
 [[files."scripts/check".2366a94f8323]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
@@ -188,6 +183,11 @@ behavior = "canon keeps -count=1 for one package; the others let Go reuse every 
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".f85d50ed9bd6]]
+why = "treescan alone compiles C from third_party, so its script puts a hash of those sources in the build's flags."
+verdict = "project"
+behavior = "Go does not track the C sources treescan includes; canon has none."
 [files."scripts/compared"]
 
 [[files."scripts/compared".file]]

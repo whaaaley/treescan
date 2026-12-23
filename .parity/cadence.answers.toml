@@ -83,7 +83,7 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".5d42a6e43fdf]]
+[[files."scripts/check".9a03bb09b583]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
