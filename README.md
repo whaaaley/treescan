@@ -134,7 +134,7 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
 
 - `scripts/check lint` checks formatting with `gofmt` and runs `go vet` and exhaustive.
   It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
-- `scripts/check test` runs `go test ./...`.
+- `scripts/check test` runs `go test ./...`, and builds again when `third_party/` changed, which a plain `go test` does not notice.
 - `scripts/check coverage` fails when any statement is uncovered.
 - `scripts/check decisions` checks the files against the rules in `canon.toml`.
 - `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.

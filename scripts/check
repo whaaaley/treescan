@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Go does not track the C sources src/scan includes from third_party, so a flag holding their hash makes a change to one build and test again.
+CGO_CFLAGS="-g -O2 -DTHIRD_PARTY=$(git ls-files -z third_party | xargs -0 cat | git hash-object --stdin)"
+export CGO_CFLAGS
+
 # Runs one of treescan's checks, named by the first argument.
 lint() {
   unformatted=$(gofmt -l .)
