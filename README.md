@@ -126,6 +126,7 @@ results-memory.svg            the comparison's memory chart, drawn from results.
 results-size.svg              the lines-of-code chart, written by scripts/loc.sh
 scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-party.sh
 .github/
+  actions/go/                 sets up Go in a workflow, and keeps its build and test results between runs
   workflows/                  check.yaml and release.yaml
 ```
 
