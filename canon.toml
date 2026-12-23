@@ -400,12 +400,12 @@ Rules are grouped under # category comments, such as # Hot paths, so a reader fi
 # Repository
 
 [[rule]]
-title = ".github holds only YAML workflows"
-paths = [".github/**", "!.github/workflows/*.yaml"]
+title = ".github holds only YAML workflows and the Go setup"
+paths = [".github/**", "!.github/workflows/*.yaml", "!.github/actions/go/action.yaml", "!.github/actions/go/times.sh"]
 kind = "file"
 forbidden = true
 why = """
-Files under .github/ are .yaml workflows under .github/workflows/, with no .yml duplicates or stray config files.
+Files under .github/ are .yaml workflows under .github/workflows/ and the two files of the Go setup those share, with no .yml duplicates or stray config files.
 """
 
 [[rule]]
