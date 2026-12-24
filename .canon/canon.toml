@@ -257,11 +257,12 @@ The root holds the package's own files, with .github, .hooks (the git hooks core
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!README.md", "!SKILL.md", "!results.json", "!results-time.svg", "!results-memory.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!README.md", "!SKILL.md", "!results.json", "!results-time.svg", "!results-memory.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes", "!countersign.toml"]
 kind = "file"
 forbidden = true
 why = """
 The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, docs and license.
+countersign.toml beside them lists the files only Dustin may change.
 """
 
 [[rule]]

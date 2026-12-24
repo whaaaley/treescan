@@ -1,2 +1,2 @@
 reference = "../saga"
-include = [".canon/docs.toml", ".hooks/**", ".gitattributes", "LICENSE"]
+include = [".canon/docs.toml", ".hooks/**", "countersign.toml", ".gitattributes", "LICENSE"]

@@ -1,2 +1,2 @@
 reference = "../motto"
-include = [".canon/docs.toml", ".hooks/**", "docs/**", "scripts/**", ".gitattributes", ".gitignore", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "LICENSE"]
+include = [".canon/docs.toml", ".hooks/**", "countersign.toml", "docs/**", "scripts/**", ".gitattributes", ".gitignore", ".github/actions/**", ".github/workflows/release.yaml", ".github/workflows/check.yaml", "LICENSE"]
