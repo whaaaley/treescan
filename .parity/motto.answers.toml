@@ -41,12 +41,6 @@ behavior = "treescan's release is a tag the Go proxy serves"
 why = "treescan is a library, so its release step needs no tag output for a later job."
 verdict = "project"
 behavior = "treescan's release step prints nothing for a later job"
-[files.".hooks/commit-msg"]
-
-[[files.".hooks/commit-msg".8af9f18c28f1]]
-why = "motto runs its own source, where the others run the release they pin."
-verdict = "project"
-behavior = "treescan checks commits with the motto release it pins"
 [files."docs/benchmarks.md"]
 
 [[files."docs/benchmarks.md".file]]

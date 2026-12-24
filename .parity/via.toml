@@ -1,0 +1,2 @@
+reference = "../via"
+include = [".hooks/**", ".gitattributes", "LICENSE", ".github/actions/**"]
