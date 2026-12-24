@@ -13,15 +13,13 @@ A Go program that matches code across many files, such as [canon](https://github
 
 ### Install
 
-treescan needs cgo and a C compiler.
-In a new folder, make a Go module and add treescan to it, with the tree-sitter grammar's Go module of each language you parse, such as Go's:
+treescan is a Go library.
+With [Go](https://go.dev/dl/) 1.21 or later and a C compiler, run this in a new folder to add it to a module, with the tree-sitter grammar of each language you parse, here Go's:
 
 ```sh
 go mod init example
 go get github.com/whaaaley/treescan github.com/tree-sitter/tree-sitter-go
 ```
-
-Built with `CGO_ENABLED=0`, it still compiles: `Available` is false and `Scan` parses nothing.
 
 ### First run
 
@@ -182,7 +180,7 @@ These were left out on purpose:
 
 ## Common issues
 
-**`Scan` returns false.** The source has a syntax error, which treescan refuses, or the program was built with `CGO_ENABLED=0`, which `Available` tells you.
+**`Scan` returns false.** The source has a syntax error, which treescan refuses, or the program was built without a C compiler or with `CGO_ENABLED=0`. It still compiles then, but parses nothing, and `Available` is false.
 
 **The nodes changed after another `Scan`.** They are valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
 

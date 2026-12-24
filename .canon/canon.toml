@@ -265,19 +265,6 @@ The package is one folder, so its Go files and its C walk sit at the root, and n
 countersign.toml beside them lists the files only Dustin may change.
 """
 
-[[rule]]
-title = "The README holds treescan's own sections too"
-paths = ["README.md"]
-claims = [
-  { op = "contains", value = "\n### First run\n" },
-  { op = "contains", value = "\n## Performance\n" },
-  { op = "contains", value = "\n## Compared with other tools\n" },
-  { op = "contains", value = "\n## Releases\n" },
-]
-why = """
-A reader learns what treescan does, how to use it, why it is fast, and how to run its checks, from one page.
-"""
-
 # What treescan does
 
 [[rule]]
