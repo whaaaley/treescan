@@ -1,2 +1,2 @@
 reference = "../parity"
-include = [".hooks/**", ".gitattributes", "LICENSE", ".github/actions/**"]
+include = [".canon/docs.toml", ".hooks/**", ".gitattributes", "LICENSE", ".github/actions/**"]

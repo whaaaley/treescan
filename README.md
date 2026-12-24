@@ -9,13 +9,12 @@
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 A Go program that matches code across many files, such as [canon](https://github.com/whaaaley/canon), uses it to parse each file fast, with no Go heap allocation once its parser is warm.
 
-It compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
-It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
+## Quick start
 
-## Install
+### Install
 
 treescan needs cgo and a C compiler.
-Add it to a Go module, with the tree-sitter grammar's Go module of each language you parse, such as Go's:
+In a new folder, make a Go module and add treescan to it, with the tree-sitter grammar's Go module of each language you parse, such as Go's:
 
 ```sh
 go mod init example
@@ -24,7 +23,7 @@ go get github.com/whaaaley/treescan github.com/tree-sitter/tree-sitter-go
 
 Built with `CGO_ENABLED=0`, it still compiles: `Available` is false and `Scan` parses nothing.
 
-## Usage
+### First run
 
 Save this program as `main.go` in that module.
 Run it with `go run .`, and it parses one Go file and prints how many nodes it copied out:
@@ -50,7 +49,16 @@ func main() {
 ```
 
 It prints `13 true`.
-`Scan` takes the source and two lists, `roots` and `descend`, here nil.
+
+## Background
+
+tree-sitter is written in C, and each call from Go into C costs far more than a call within Go.
+A program that walks a parsed tree from Go pays that cost at every node, which on many files takes longer than the parsing.
+treescan walks the tree in C and crosses once for each file, with the nodes the caller asked for.
+
+## Usage
+
+`Scan` takes the source and two lists, `roots` and `descend`, both nil in the [first run](#first-run).
 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
 Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree.
@@ -60,6 +68,17 @@ It also holds `Next`, the index just past its own subtree, so a caller can step 
 A root inside another root is copied once, as part of the outer one: step through every node to find it.
 The nodes stay valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
 `Scan` on a closed parser panics.
+
+## What it does
+
+treescan compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
+It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
+
+- `Load` reads a grammar once, and the language it returns serves any number of parsers.
+- `NewParser` makes a parser, which keeps its memory between files.
+- `Scan` parses one source and copies out the subtrees asked for.
+
+[SKILL.md](SKILL.md) shows an agent the same three steps.
 
 ## Performance
 
@@ -116,7 +135,7 @@ docs/
   benchmarks.md               running the Go benchmarks and the library comparison
 SKILL.md                      agent skill for calling treescan
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
-canon.toml                    the repository's rules
+.canon/                       the repository's rules
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files treescan keeps in step with its sibling projects
 .gitattributes                checks every text file out with LF line endings, on every platform
@@ -136,10 +155,15 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
   It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
 - `scripts/check test` runs `go test ./...`, and builds again when `third_party/` changed, which a plain `go test` does not notice.
 - `scripts/check coverage` fails when any statement is uncovered.
-- `scripts/check decisions` checks the files against the rules in `canon.toml`.
+- `scripts/check decisions` checks the files against the rules in `.canon/`.
 - `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 - `scripts/check chart` checks that `results.json` measures the newest release tag and its commit.
 - `scripts/check third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
+
+## Code style
+
+treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
+Go code holds no comments apart from links to upstream sources: what the code does is in its names and tests, and why is in `.canon/`.
 
 ## Releases
 
@@ -147,6 +171,20 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
 The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
 It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
 cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
+
+## Unsupported
+
+These were left out on purpose:
+
+- **Queries.** treescan matches on symbols alone, and a caller that needs more reads the nodes it gets back.
+- **Editing a tree.** Every `Scan` parses the whole source again, since treescan is for reading files once.
+- **Reading files.** The caller hands over the source as bytes.
+
+## Common issues
+
+**`Scan` returns false.** The source has a syntax error, which treescan refuses, or the program was built with `CGO_ENABLED=0`, which `Available` tells you.
+
+**The nodes changed after another `Scan`.** They are valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
 
 ## License
 
