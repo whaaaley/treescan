@@ -1,4 +1,4 @@
-# treescan
+<h1 align="center">treescan</h1>
 
 <p align="center">
   <a href="https://github.com/whaaaley/treescan/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/treescan/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
@@ -107,7 +107,7 @@ go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the ch
 treescan's whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
-## Compared with other libraries
+## Compared with other tools
 
 [go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
 The tests in `src/bench` try each row on the library it describes:
@@ -160,17 +160,17 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
 - `scripts/check chart` checks that `results.json` measures the newest release tag and its commit.
 - `scripts/check third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
 
-## Code style
-
-treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
-Go code holds no comments apart from links to upstream sources: what the code does is in its names and tests, and why is in `.canon/`.
-
 ## Releases
 
 `.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
 The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
 It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
 cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
+
+## Code style
+
+treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
+Go code holds no comments apart from links to upstream sources: what the code does is in its names and tests, and why is in `.canon/`.
 
 ## Unsupported
 
