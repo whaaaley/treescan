@@ -7,7 +7,7 @@
 </p>
 
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
-A Go program that matches code across many files, such as [canon](https://github.com/whaaaley/canon), uses it to parse each file fast, with no Go heap allocation once its parser is warm.
+A Go program that matches code across many files uses it to parse each file fast, with no Go heap allocation once its parser is warm.
 
 ## Quick start
 
@@ -136,6 +136,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       the repository's rules
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files treescan keeps in step with its sibling projects
+countersign.toml              the checks, hooks, workflows and rules only the maintainer may approve changes to
 .gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  the comparison's medians
 results-time.svg              the comparison's time chart, drawn from results.json
@@ -168,7 +169,7 @@ cadence numbers the release from the Conventional Commits since the newest one, 
 ## Code style
 
 treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
-Go code holds no comments apart from links to upstream sources: what the code does is in its names and tests, and why is in `.canon/`.
+Go code holds no comments apart from links to upstream sources: its names and tests say what it does, and the rules in `.canon/` say why it does so.
 
 ## Unsupported
 
