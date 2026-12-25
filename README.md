@@ -136,16 +136,14 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       the repository's rules
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files treescan keeps in step with its sibling projects
-countersign.toml              the checks, hooks, workflows and rules only the maintainer may approve changes to
+countersign.toml              the checks and hooks only the maintainer may approve changes to
 .gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  the comparison's medians
 results-time.svg              the comparison's time chart, drawn from results.json
 results-memory.svg            the comparison's memory chart, drawn from results.json
 results-size.svg              the lines-of-code chart, written by scripts/loc.sh
 scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-party.sh
-.github/
-  actions/go/                 sets up Go in a workflow, and keeps its build and test results between runs
-  workflows/                  check.yaml and release.yaml
+.github/workflows/            check.yaml runs the checks, and release.yaml releases main once they pass
 ```
 
 ## Testing instructions
