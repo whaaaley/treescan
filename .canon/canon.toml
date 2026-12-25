@@ -429,7 +429,7 @@ title = "The comparison runs each library in its own program on the same work"
 paths = ["src/bench/compare/main.go", "src/bench/go.mod", "README.md"]
 claims = [
   { op = "contains", value = "found %d calls in %s, %s found %d" },
-  { op = "contains", value = "for range runs + 1 {" },
+  { op = "contains", value = "exec.Command(\"hyperfine\", args...)" },
   { op = "contains", value = "replace github.com/whaaaley/treescan => ../.." },
   { op = "contains", value = "<img src=\"results-time.svg\"" },
 ]
@@ -437,7 +437,7 @@ why = """
 src/bench is its own Go module, so go-tree-sitter and gotreesitter never enter treescan's go.mod.
 Each library runs in its own program, since treescan and go-tree-sitter both compile tree-sitter's C runtime and cannot link into one binary.
 Every runner parses each file and counts every call_expression, and the harness fails unless all three find the same count, so no library wins by doing less.
-Runs alternate between the libraries, the first of each is thrown away, and the chart shows medians of wall time and peak memory.
+hyperfine times the libraries one after the other, the first run of each is thrown away, GNU time reads their peak memory, and the chart shows medians of both.
 """
 
 [[rule.rejected]]

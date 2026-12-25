@@ -5,6 +5,7 @@ import (
 	"debug/buildinfo"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,7 +13,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 )
 
 type spread struct {
@@ -146,27 +146,71 @@ func measure(name, dir, scratch, gnuTime string, runs int) workload {
 			fail(fmt.Sprintf("compare: %s found %d calls in %s, %s found %d", l.name, calls[i], name, libraries[0].name, calls[0]))
 		}
 	}
-	seconds := make([][]float64, len(libraries))
-	mib := make([][]float64, len(libraries))
-	for range runs + 1 {
-		for i, l := range libraries {
-			seconds[i] = append(seconds[i], wall(l.binary, dir))
-			mib[i] = append(mib[i], peak(gnuTime, scratch, l.binary, dir))
-		}
-	}
+	commands := make([][]string, len(libraries))
 	for i, l := range libraries {
+		commands[i] = []string{l.binary, dir}
+	}
+	times := hyperfine(dir, scratch, runs, commands)
+	for i, l := range libraries {
+		mib := make([]float64, runs)
+		for n := range mib {
+			mib[n] = peak(gnuTime, scratch, l.binary, dir)
+		}
 		version, commit := versionOf(l)
-		r := row{l.name, version, commit, calls[i], spreadOf(seconds[i][1:]), spreadOf(mib[i][1:])}
+		r := row{l.name, version, commit, calls[i], spreadOf(times[i]), spreadOf(mib)}
 		w.Rows = append(w.Rows, r)
 		fmt.Fprintf(os.Stderr, "%s: %s %.1f ms %.1f MiB\n", name, l.name, r.Time.Median, r.Memory.Median)
 	}
 	return w
 }
 
-func wall(binary, dir string) float64 {
-	start := time.Now()
-	must(exec.Command(binary, dir).Run())
-	return float64(time.Since(start).Microseconds()) / 1000
+func hyperfine(dir, scratch string, runs int, commands [][]string) [][]float64 {
+	file := filepath.Join(scratch, "times.json")
+	args := []string{"--shell=none", "--output=pipe", "--ignore-failure", "--style=basic", "--warmup=1", "--runs", strconv.Itoa(runs), "--export-json", file}
+	for _, command := range commands {
+		args = append(args, quoted(command))
+	}
+	cmd := exec.Command("hyperfine", args...)
+	cmd.Dir, cmd.Stdout, cmd.Stderr = dir, os.Stderr, os.Stderr
+	must(cmd.Run())
+	text, err := os.ReadFile(file)
+	must(err)
+	times, err := milliseconds(text)
+	must(err)
+	return times
+}
+
+func milliseconds(text []byte) ([][]float64, error) {
+	var timed struct {
+		Results []struct {
+			Command string    `json:"command"`
+			Times   []float64 `json:"times"`
+			Codes   []int     `json:"exit_codes"`
+		} `json:"results"`
+	}
+	if err := json.Unmarshal(text, &timed); err != nil {
+		return nil, err
+	}
+	var all [][]float64
+	for _, r := range timed.Results {
+		if slices.ContainsFunc(r.Codes, func(code int) bool { return code != r.Codes[0] }) {
+			return nil, fmt.Errorf("%s did not end the same way each time: %v", r.Command, r.Codes)
+		}
+		ms := make([]float64, len(r.Times))
+		for i, seconds := range r.Times {
+			ms[i] = math.Round(seconds*1e6) / 1e3
+		}
+		all = append(all, ms)
+	}
+	return all, nil
+}
+
+func quoted(command []string) string {
+	words := make([]string, len(command))
+	for i, word := range command {
+		words[i] = "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
+	}
+	return strings.Join(words, " ")
 }
 
 func peak(gnuTime, scratch, binary, dir string) float64 {
