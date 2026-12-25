@@ -262,7 +262,7 @@ kind = "file"
 forbidden = true
 why = """
 The package is one folder, so its Go files and its C walk sit at the root, and nothing else does but its module, docs and license.
-countersign.toml beside them lists the files only Dustin may change.
+countersign.toml beside them lists the files only the owner may change.
 """
 
 # What treescan does
