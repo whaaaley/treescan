@@ -11,6 +11,11 @@ why = "treescan is a library with its own checks; it ships tags the Go proxy ser
 verdict = "project"
 behavior = "treescan releases as a Go library"
 
+[[files.".github/workflows/check.yaml".4095f4d62afd]]
+why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
+verdict = "project"
+behavior = "treescan releases as a Go library"
+
 [[files.".github/workflows/check.yaml".53d1d226a86f]]
 why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
 verdict = "project"
@@ -20,11 +25,6 @@ behavior = "treescan releases as a Go library"
 why = "treescan runs its lint through scripts/check lint and vendors tree-sitter's runtime, which its third-party step checks."
 verdict = "project"
 behavior = "treescan checks its vendored runtime"
-
-[[files.".github/workflows/check.yaml".5c4341fc1a35]]
-why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
-verdict = "project"
-behavior = "treescan releases as a Go library"
 
 [[files.".github/workflows/check.yaml".62272626868c]]
 why = "treescan is a library with its own checks; it ships tags the Go proxy serves and no binaries."
