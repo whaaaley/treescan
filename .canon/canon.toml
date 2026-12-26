@@ -1,6 +1,6 @@
 version = 4
 ignore = [".git/**", "PLAN.md", "TODO.md"]
-uses = []
+uses = [".canon-shared/owner.toml", ".canon-shared/go.toml"]
 gitignore = true
 
 [keys]
@@ -248,11 +248,11 @@ scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/l
 
 [[rule]]
 title = "Root holds only treescan's allowed folders"
-paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks", "!.parity", "!.canon"]
+paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks", "!.parity", "!.canon", "!.canon-shared"]
 kind = "dir"
 forbidden = true
 why = """
-The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), .parity (what it compares with canon), .canon (these rules), docs, scripts, src and third_party beside them.
+The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), .parity (what it compares with canon), .canon (these rules), .canon-shared (the canon rules shared word for word with the sibling projects), docs, scripts, src and third_party beside them.
 """
 
 [[rule]]

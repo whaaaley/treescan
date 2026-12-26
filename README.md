@@ -8,14 +8,14 @@
 
 **Search many files of code from Go, and get back only the parts you asked for.**
 
-treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
+Treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 A Go program that matches code across many files uses it to parse each file fast, with no Go heap allocation once its parser is warm.
 
 ## Quick start
 
 ### Install
 
-treescan is a Go library.
+Treescan is a Go library.
 With [Go](https://go.dev/dl/) 1.21 or later and a C compiler, run this in a new folder to add it to a module, with the tree-sitter grammar of each language you parse, here Go's:
 
 ```sh
@@ -54,7 +54,7 @@ It prints `13 true`.
 
 tree-sitter is written in C, and each call from Go into C costs far more than a call within Go.
 A program that walks a parsed tree from Go pays that cost at every node, which on many files takes longer than the parsing.
-treescan walks the tree in C and crosses once for each file, with the nodes the caller asked for.
+Treescan walks the tree in C and crosses once for each file, with the nodes the caller asked for.
 
 ## Usage
 
@@ -71,7 +71,7 @@ The nodes stay valid only until the next `Scan` or `Close` on that parser, so co
 
 ## What it does
 
-treescan compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
+Treescan compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
 It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
 
 - `Load` reads a grammar once, and the language it returns serves any number of parsers.
@@ -89,13 +89,13 @@ It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 1
 Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same number of calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
-treescan parses and walks in C, and hands back only the calls.
+Treescan parses and walks in C, and hands back only the calls.
 The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
 
 - 10,000 generated Go files: treescan took 0.47 s, go-tree-sitter 0.93 s and gotreesitter 0.54 s.
-  treescan peaked at 10.2 MiB, against 10.8 and 25.2.
+  Treescan peaked at 10.2 MiB, against 10.8 and 25.2.
 - One 1.9 MB file: treescan took 0.31 s, go-tree-sitter 0.75 s and gotreesitter 0.35 s.
-  treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
+  Treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
 
 Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
 [docs/benchmarks.md](docs/benchmarks.md) explains how to run treescan's Go benchmarks, measure the walk's share of a scan, and rerun the comparison.
@@ -104,7 +104,7 @@ Once a parser is warm, its hot paths make no Go heap allocation; the C runtime s
 
 `scripts/loc.sh` counts each library's lines of Go, tests included, without blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
-treescan's whole package stays small enough to read in one sitting.
+Treescan's whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
 
 ## Compared with other tools
@@ -112,7 +112,7 @@ The competitors live only in `src/bench`, its own Go module, so they never enter
 [go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
 The tests in `src/bench` try each row on the library it describes:
 
-| | treescan | go-tree-sitter | gotreesitter |
+| | Treescan | go-tree-sitter | gotreesitter |
 |---|---|---|---|
 | One call gives | a flat list of the nodes asked for | a tree | a tree |
 | Queries such as `(call_expression) @call` | no | yes | yes |
@@ -136,6 +136,7 @@ docs/
 SKILL.md                      agent skill for calling treescan
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       the repository's rules
+.canon-shared/                the canon rules shared word for word with the sibling projects
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files treescan keeps in step with its sibling projects
 countersign.toml              the checks and hooks only the maintainer may approve changes to
@@ -164,11 +165,11 @@ scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-p
 `.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
 The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
 It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
-cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
+Cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
 
 ## Code style
 
-treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
+Treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
 Go code holds no comments apart from links to upstream sources: its names and tests say what it does, and the rules in `.canon/` say why it does so.
 
 ## Unsupported
@@ -187,5 +188,5 @@ These were left out on purpose:
 
 ## License
 
-treescan is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
+Treescan is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
 tree-sitter's runtime in `third_party/tree-sitter` keeps its own MIT license.

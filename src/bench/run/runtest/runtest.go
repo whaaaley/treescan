@@ -19,7 +19,10 @@ func Run(t *testing.T, main func(), dir string) (out string, failure any) {
 	defer func() {
 		os.Stdout, os.Args = stdout, args
 		failure = recover()
-		text, _ := os.ReadFile(file.Name())
+		text, err := os.ReadFile(file.Name())
+		if err != nil {
+			t.Error(err)
+		}
 		out = string(text)
 		file.Close()
 	}()
