@@ -52,7 +52,7 @@ It prints `13 true`.
 
 ## Background
 
-tree-sitter is written in C, and each call from Go into C costs far more than a call within Go.
+Tree-sitter is written in C, and each call from Go into C costs far more than a call within Go.
 A program that walks a parsed tree from Go pays that cost at every node, which on many files takes longer than the parsing.
 Treescan walks the tree in C and crosses once for each file, with the nodes the caller asked for.
 
@@ -109,7 +109,7 @@ The competitors live only in `src/bench`, its own Go module, so they never enter
 
 ## Compared with other tools
 
-[go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
+[Go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
 The tests in `src/bench` try each row on the library it describes:
 
 | | Treescan | go-tree-sitter | gotreesitter |
@@ -176,7 +176,7 @@ Go code holds no comments apart from links to upstream sources: its names and te
 
 These were left out on purpose:
 
-- **Queries.** treescan matches on symbols alone, and a caller that needs more reads the nodes it gets back.
+- **Queries.** Treescan matches on symbols alone, and a caller that needs more reads the nodes it gets back.
 - **Editing a tree.** Every `Scan` parses the whole source again, since treescan is for reading files once.
 - **Reading files.** The caller hands over the source as bytes.
 
