@@ -6,6 +6,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
+**Search many files of code from Go, and get back only the parts you asked for.**
+
 treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 A Go program that matches code across many files uses it to parse each file fast, with no Go heap allocation once its parser is warm.
 
