@@ -583,3 +583,12 @@ paths = [
 why = """
 Their panics name a mistake in the calling program, such as a scanner used after it was closed, and never one in the text it reads.
 """
+
+[[skip]]
+rule = "A main.go only connects"
+paths = [
+  "src/bench/compare/main.go",
+]
+why = """
+It still holds logic of its own next to what connects it, until it is split.
+"""
