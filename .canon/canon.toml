@@ -1,6 +1,6 @@
 version = 4
 ignore = [".git/**", "PLAN.md", "TODO.md"]
-uses = [".canon-shared/owner.toml", ".canon-shared/go.toml", ".canon-shared/shell.toml", ".canon-shared/workflow.toml", ".canon-shared/docs.toml"]
+uses = [".canon-shared/owner.toml", ".canon-shared/go.toml", ".canon-shared/edge-go.toml", ".canon-shared/hot-go.toml", ".canon-shared/endings.toml", ".canon-shared/shell.toml", ".canon-shared/workflow.toml", ".canon-shared/docs.toml"]
 gitignore = true
 
 [keys]
@@ -561,4 +561,25 @@ why = """
 Go's tools and reviewers treat a file whose header says Code generated ... DO NOT EDIT. as written by a program, and leave its edits to the next regeneration.
 treescan keeps no such file: what tools write for it, such as go.sum and results-size.svg, carries no marker and is checked by its own scripts, and every other file is edited by hand.
 A generator added later writes into a folder of its own, named in this rule, so a marked file never sits beside handwritten ones.
+"""
+
+# What the shared rules on edges and hot files leave out
+
+[[skip]]
+rule = "Only an edge file reaches outside the program"
+paths = [
+  "src/bench/run/runtest/runtest.go",
+]
+why = """
+It still reaches outside next to the logic that decides, until it is split.
+"""
+
+[[skip]]
+rule = "A hot file never waits, prints or gives up"
+paths = [
+  "src/scan/scan_hot_cgo.go",
+  "src/scan/scan_hot_nocgo.go",
+]
+why = """
+Their panics name a mistake in the calling program, such as a scanner used after it was closed, and never one in the text it reads.
 """
