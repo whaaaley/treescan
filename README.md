@@ -126,28 +126,30 @@ Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesi
 ## Project structure
 
 ```
-treescan.go           re-exports src/scan at the import path github.com/whaaaley/treescan
+treescan.go         re-exports src/scan at the import path github.com/whaaaley/treescan
 src/
-  scan/               the package and its tests, with files for builds with and without cgo
-    scan.c, scan.h    the walk, compiled in one file with the runtime
-  bench/              the comparison, its own Go module: one runner per library and the harness
-third_party/          tree-sitter's runtime at the version pins.toml pins, with its license
+  scan/             the package and its tests, with files for builds with and without cgo
+    scan.c          the walk, compiled in one file with the runtime
+    scan.h          its types, and the functions Go calls
+  bench/            the comparison, its own Go module: one runner per library and the harness
+third_party/        tree-sitter's runtime at the version pins.toml pins, with its license
 docs/
-  benchmarks.md       running the Go benchmarks and the library comparison
-SKILL.md              agent skill for calling treescan
-AGENTS.md, CLAUDE.md  links to this README, for coding agents
-.canon/               the repository's rules
-.canon-shared/        the canon rules shared word for word with the sibling projects
-.hooks/               the maintainer's Git hooks
-.parity/              which files treescan keeps in step with its sibling projects
-countersign.toml      the checks and hooks only the maintainer may approve changes to
-.gitattributes        checks every text file out with LF line endings, on every platform
-results.json          the comparison's medians
-results-time.svg      the comparison's time chart, drawn from results.json
-results-memory.svg    the comparison's memory chart, drawn from results.json
-results-size.svg      the lines-of-code chart, written by scripts/loc.sh
-scripts/              check, loc.sh, bench.sh, walk-share.sh and third-party.sh
-.github/workflows/    check.yaml runs the checks, and release.yaml releases main once they pass
+  benchmarks.md     running the Go benchmarks and the library comparison
+SKILL.md            agent skill for calling treescan
+AGENTS.md           links to this README, for coding agents
+CLAUDE.md           links to this README, for Claude Code
+.canon/             the repository's rules
+.canon-shared/      the canon rules shared word for word with the sibling projects
+.hooks/             the maintainer's Git hooks
+.parity/            which files treescan keeps in step with its sibling projects
+countersign.toml    the checks and hooks only the maintainer may approve changes to
+.gitattributes      checks every text file out with LF line endings, on every platform
+results.json        the comparison's medians
+results-time.svg    the comparison's time chart, drawn from results.json
+results-memory.svg  the comparison's memory chart, drawn from results.json
+results-size.svg    the lines-of-code chart, written by scripts/loc.sh
+scripts/            check, loc.sh, bench.sh, walk-share.sh and third-party.sh
+.github/workflows/  check.yaml runs the checks, and release.yaml releases main once they pass
 ```
 
 ## Testing instructions
