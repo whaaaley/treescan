@@ -90,12 +90,12 @@ Each library parses every file and collects every `call_expression`, and the har
 go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
 Treescan parses and walks in C, and hands back only the calls.
-The numbers below were measured on macOS, on an 8-core arm64 MacBook Air.
+The numbers below were measured on Linux, on an x86-64 processor with 12 threads.
 
-- 10,000 generated Go files: treescan took 0.47 s, go-tree-sitter 0.93 s and gotreesitter 0.54 s.
-  Treescan peaked at 10.2 MiB, against 10.8 and 25.2.
-- One 1.9 MB file: treescan took 0.31 s, go-tree-sitter 0.75 s and gotreesitter 0.35 s.
-  Treescan's 108.4 MiB is close to go-tree-sitter's 106.5, since both hold the same C tree, and under half of gotreesitter's 235.3.
+- 10,000 generated Go files: treescan took 0.60 s, go-tree-sitter 1.27 s and gotreesitter 0.73 s.
+  Treescan peaked at 12.1 MiB, against 12.7 and 27.9.
+- One 1.9 MB file: treescan took 0.59 s, go-tree-sitter 1.23 s and gotreesitter 0.64 s.
+  Treescan's 111.1 MiB is close to go-tree-sitter's 109.4, since both hold the same C tree, and under half of gotreesitter's 233.5.
 
 Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
 [docs/benchmarks.md](docs/benchmarks.md) explains how to run treescan's Go benchmarks, measure the walk's share of a scan, and rerun the comparison.

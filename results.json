@@ -1,7 +1,7 @@
 {
-  "go": "go1.27.5",
-  "platform": "darwin",
-  "arch": "arm64",
+  "go": "go1.27.4",
+  "platform": "linux",
+  "arch": "amd64",
   "runs": 15,
   "workloads": [
     {
@@ -11,18 +11,18 @@
       "rows": [
         {
           "library": "treescan",
-          "version": "v0.2.6",
-          "commit": "268bb0b0f6b6ae524882653a72ecbed013fa99da",
+          "version": "v0.3.44",
+          "commit": "1f5af9ac53381a25a9eed601cad0835dcb39ab01",
           "calls": 40000,
           "time": {
-            "min": 466.426,
-            "median": 471.983,
-            "max": 497.509
+            "min": 587.319,
+            "median": 603.578,
+            "max": 631.262
           },
           "memory": {
-            "min": 9.609375,
-            "median": 10.15625,
-            "max": 10.640625
+            "min": 10.1328125,
+            "median": 12.1484375,
+            "max": 12.35546875
           }
         },
         {
@@ -30,14 +30,14 @@
           "version": "v0.25.0",
           "calls": 40000,
           "time": {
-            "min": 927.801,
-            "median": 934.494,
-            "max": 985.559
+            "min": 1231.488,
+            "median": 1271.234,
+            "max": 1323.066
           },
           "memory": {
-            "min": 10.390625,
-            "median": 10.8125,
-            "max": 11.125
+            "min": 10.60546875,
+            "median": 12.6875,
+            "max": 12.95703125
           }
         },
         {
@@ -45,14 +45,14 @@
           "version": "v0.59.0",
           "calls": 40000,
           "time": {
-            "min": 536.462,
-            "median": 538.582,
-            "max": 575.978
+            "min": 721.807,
+            "median": 733.194,
+            "max": 753.514
           },
           "memory": {
-            "min": 24.484375,
-            "median": 25.21875,
-            "max": 25.734375
+            "min": 25.98828125,
+            "median": 27.8828125,
+            "max": 28.64453125
           }
         }
       ]
@@ -64,18 +64,18 @@
       "rows": [
         {
           "library": "treescan",
-          "version": "v0.2.6",
-          "commit": "268bb0b0f6b6ae524882653a72ecbed013fa99da",
+          "version": "v0.3.44",
+          "commit": "1f5af9ac53381a25a9eed601cad0835dcb39ab01",
           "calls": 40000,
           "time": {
-            "min": 307.961,
-            "median": 310.411,
-            "max": 313.583
+            "min": 575.844,
+            "median": 594.839,
+            "max": 652.198
           },
           "memory": {
-            "min": 108.34375,
-            "median": 108.4375,
-            "max": 108.5625
+            "min": 108.88671875,
+            "median": 111.09765625,
+            "max": 112.6015625
           }
         },
         {
@@ -83,14 +83,14 @@
           "version": "v0.25.0",
           "calls": 40000,
           "time": {
-            "min": 748.291,
-            "median": 750.834,
-            "max": 791.326
+            "min": 1213.698,
+            "median": 1225.66,
+            "max": 1313.36
           },
           "memory": {
-            "min": 106.234375,
-            "median": 106.5,
-            "max": 107.015625
+            "min": 109.09375,
+            "median": 109.35546875,
+            "max": 111.49609375
           }
         },
         {
@@ -98,21 +98,21 @@
           "version": "v0.59.0",
           "calls": 40000,
           "time": {
-            "min": 343.2,
-            "median": 345.629,
-            "max": 396.545
+            "min": 623.618,
+            "median": 635.795,
+            "max": 698.432
           },
           "memory": {
-            "min": 235,
-            "median": 235.265625,
-            "max": 235.40625
+            "min": 232.62890625,
+            "median": 233.47265625,
+            "max": 235.4921875
           }
         }
       ]
     }
   ],
   "load": {
-    "before": 2.69,
-    "after": 2.22
+    "before": 1.65,
+    "after": 1.91
   }
 }

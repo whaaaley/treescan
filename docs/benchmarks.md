@@ -24,5 +24,6 @@ On a busy machine, whose one-minute load was 35 after the last run, three runs o
 
 `scripts/bench.sh` reruns the comparison and rewrites `results.json`, `results-time.svg` and `results-memory.svg`, recording in `results.json` the one-minute load before and after the runs.
 It needs [hyperfine](https://github.com/sharkdp/hyperfine), which times each library, and GNU time, which reads its peak memory.
+On Linux, whether a process is given one 2 MiB huge page more or less moves its peak by 2 MiB from run to run, so read a smaller gap between two libraries as none.
 It refuses to start while that load is above 1.5 on Linux, or above half the cores on macOS, since other work slows each library by a different amount; set `BENCH_ANY_LOAD=1` to run it anyway.
 In `src/bench`, `go run ./compare --draw ../..` draws both charts again from `results.json` without measuring.
