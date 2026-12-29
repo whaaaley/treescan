@@ -13,7 +13,7 @@ go get github.com/whaaaley/treescan github.com/tree-sitter/tree-sitter-go
 
 The second module is the grammar for Go. Each language has its own.
 
-## 2. Find every call
+## 2. Find the calls
 
 Save this as `main.go`:
 
@@ -60,6 +60,8 @@ go run .
 greet(name())
 stop()
 ```
+
+A call inside another, here `name()`, comes with the outer one. [Find code](find-code.md#find-the-ones-inside-too) shows how to list it too.
 
 ## 3. Know what it did
 

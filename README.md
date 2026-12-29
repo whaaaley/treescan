@@ -50,7 +50,7 @@ func main() {
 
 It prints `13 true`.
 
-[Start here](docs/start.md) goes on from there, and finds every call in a file.
+[Start here](docs/start.md) goes on from there, and finds the calls in a file.
 
 ## Background
 

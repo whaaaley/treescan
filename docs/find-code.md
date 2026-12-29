@@ -2,7 +2,7 @@
 
 [Start here](start.md)
 
-The examples go on from the program in [Start here](start.md#2-find-every-call).
+The examples go on from the program in [Start here](start.md#2-find-the-calls).
 
 ## Choose what comes back
 
@@ -26,7 +26,7 @@ A grammar names its kinds in its `node-types.json`.
 
 ## Step through what was found
 
-This visits each call once:
+This visits each outermost call once:
 
 ```go
 for at := 0; at < len(nodes); at = int(nodes[at].Next) {
