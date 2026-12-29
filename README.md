@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
-**Search many files of code from Go, and get back only the parts you asked for.**
+**Search code from Go, and get back only the parts you want.**
 
 Treescan parses source with tree-sitter's C runtime and hands back only the flat subtrees a caller asks for, crossing from Go into C just once for each file it scans.
 A Go program that matches code across many files uses it to parse each file fast, with no Go heap allocation once its parser is warm.
@@ -26,7 +26,7 @@ go get github.com/whaaaley/treescan github.com/tree-sitter/tree-sitter-go
 ### First run
 
 Save this program as `main.go` in that module.
-Run it with `go run .`, and it parses one Go file and prints how many nodes it copied out:
+Run it with `go run .`, and it prints how many nodes it copied out of one Go file, which here is the whole tree of its two lines:
 
 ```go
 package main
@@ -62,7 +62,7 @@ Treescan walks the tree in C and crosses once for each file, with the nodes the 
 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
 Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree.
-Built with cgo, `Scan` panics on any other length.
+With cgo, any other length panics.
 Each `Node` holds its symbol, its byte range, and whether it is named or extra, tree-sitter's word for a node such as a comment that can appear anywhere.
 It also holds `Next`, the index just past its own subtree, so a caller can step from one root to the next.
 A root inside another root is copied once, as part of the outer one: step through every node to find it.
@@ -72,7 +72,7 @@ The nodes stay valid only until the next `Scan` or `Close` on that parser, so co
 ## What it does
 
 Treescan compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
-It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs no change to treescan.
+It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs nothing changed in treescan itself, only its grammar's module.
 
 - `Load` reads a grammar once, and the language it returns serves any number of parsers.
 - `NewParser` makes a parser, which keeps its memory between files.
@@ -98,85 +98,94 @@ The numbers below were measured on Linux, on an x86-64 processor with 12 threads
   Treescan's 111.1 MiB is close to go-tree-sitter's 109.4, since both hold the same C tree, and under half of gotreesitter's 233.5.
 
 Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
-[docs/benchmarks.md](docs/benchmarks.md) explains how to run treescan's Go benchmarks, measure the walk's share of a scan, and rerun the comparison.
+[docs/benchmarks.md](docs/benchmarks.md) explains how to run the benchmarks and compare again.
 
 <img src="results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
 
 `scripts/loc.sh` counts each library's lines of Go, tests included, without blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
 Treescan's whole package stays small enough to read in one sitting.
-The competitors live only in `src/bench`, its own Go module, so they never enter treescan's go.mod file.
+The competitors live only in `src/bench`, its own Go module, so treescan's `go.mod` never names them, and a program that uses treescan never downloads them.
 
 ## Compared with other tools
 
 [Go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
 The tests in `src/bench` try each row on the library it describes:
 
-| | Treescan | go-tree-sitter | gotreesitter |
-|---|---|---|---|
-| One call gives | a flat list of the nodes asked for | a tree | a tree |
-| Queries such as `(call_expression) @call` | no | yes | yes |
-| Reparses a source after an edit, from its old tree | no | yes | yes |
-| A source with a syntax error | refused | a tree with the error marked | a tree with the error marked |
-| A program built with `CGO_ENABLED=0` | builds, and parses nothing | does not build | parses |
+```
+                                       treescan        go-tree-sitter  gotreesitter
+One call gives                         a flat list     a tree          a tree
+Queries, as (call_expression) @call    no              yes             yes
+Reparses an edit from the old tree     no              yes             yes
+A source with a syntax error           is refused      has it marked   has it marked
+A program built with CGO_ENABLED=0     parses nothing  does not build  parses
+```
 
-Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesitter where no C compiler is at hand.
+Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesitter without a C compiler.
 
 ## Project structure
 
 ```
-treescan.go                   re-exports src/scan at the import path github.com/whaaaley/treescan
+treescan.go           re-exports src/scan at the import path github.com/whaaaley/treescan
 src/
-  scan/                       the package and its tests, with files for builds with and without cgo
-    scan.c, scan.h            the walk, compiled in one file with the runtime
-  bench/                      the comparison, its own Go module: one runner per library and the harness
-third_party/                  tree-sitter's runtime at the version pins.toml pins, with its license
+  scan/               the package and its tests, with files for builds with and without cgo
+    scan.c, scan.h    the walk, compiled in one file with the runtime
+  bench/              the comparison, its own Go module: one runner per library and the harness
+third_party/          tree-sitter's runtime at the version pins.toml pins, with its license
 docs/
-  benchmarks.md               running the Go benchmarks and the library comparison
-SKILL.md                      agent skill for calling treescan
-AGENTS.md, CLAUDE.md          links to this README, for coding agents
-.canon/                       the repository's rules
-.canon-shared/                the canon rules shared word for word with the sibling projects
-.hooks/                       the maintainer's Git hooks
-.parity/                      which files treescan keeps in step with its sibling projects
-countersign.toml              the checks and hooks only the maintainer may approve changes to
-.gitattributes                checks every text file out with LF line endings, on every platform
-results.json                  the comparison's medians
-results-time.svg              the comparison's time chart, drawn from results.json
-results-memory.svg            the comparison's memory chart, drawn from results.json
-results-size.svg              the lines-of-code chart, written by scripts/loc.sh
-scripts/                      check, loc.sh, bench.sh, walk-share.sh and third-party.sh
-.github/workflows/            check.yaml runs the checks, and release.yaml releases main once they pass
+  benchmarks.md       running the Go benchmarks and the library comparison
+SKILL.md              agent skill for calling treescan
+AGENTS.md, CLAUDE.md  links to this README, for coding agents
+.canon/               the repository's rules
+.canon-shared/        the canon rules shared word for word with the sibling projects
+.hooks/               the maintainer's Git hooks
+.parity/              which files treescan keeps in step with its sibling projects
+countersign.toml      the checks and hooks only the maintainer may approve changes to
+.gitattributes        checks every text file out with LF line endings, on every platform
+results.json          the comparison's medians
+results-time.svg      the comparison's time chart, drawn from results.json
+results-memory.svg    the comparison's memory chart, drawn from results.json
+results-size.svg      the lines-of-code chart, written by scripts/loc.sh
+scripts/              check, loc.sh, bench.sh, walk-share.sh and third-party.sh
+.github/workflows/    check.yaml runs the checks, and release.yaml releases main once they pass
 ```
 
 ## Testing instructions
 
-- `scripts/check lint` checks formatting with `gofmt` and runs `go vet` and exhaustive.
-  It also fails when `results-size.svg` shows a different line count from the tracked files; run `scripts/loc.sh` to draw it again.
-- `scripts/check test` runs `go test ./...`, and builds again when `third_party/` changed, which a plain `go test` does not notice.
-- `scripts/check coverage` fails when any statement is uncovered.
-- `scripts/check decisions` checks the files against the rules in `.canon/`.
-- `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
-- `scripts/check chart` checks that `results.json` measures the newest release tag and its commit.
-- `scripts/check third-party` rewrites `third_party/` from `pins.toml` and fails when anything changes.
+Run each check from the repository's root:
+
+```sh
+scripts/check lint         # gofmt, go vet, exhaustive, and the size chart
+scripts/check test         # go test ./...
+scripts/check coverage     # that every statement is covered
+scripts/check decisions    # canon's rules in .canon/
+scripts/check github       # the page on GitHub, with gh
+scripts/check chart        # that results.json measures the newest release tag and its commit
+scripts/check third-party  # that third_party/ is what pins.toml gives
+```
+
+When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+`test` builds again when `third_party/` changed, which a plain `go test` does not notice.
+`third-party` rewrites the folder from `pins.toml` and fails when anything changes.
+A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases
 
 `.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
 The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
 It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
-Cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags the very commit the checks ran on.
+Cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags that very commit.
 
 ## Code style
 
 Treescan is written in Go and C, and its Go is formatted by `gofmt` and checked by `go vet`.
-Go code holds no comments apart from links to upstream sources: its names and tests say what it does, and the rules in `.canon/` say why it does so.
+Go code holds no comments apart from links to upstream sources: its names and tests say what it does, and the rules in `.canon/` give the reasons behind that, one with each rule.
 
 ## Unsupported
 
 These were left out on purpose:
 
-- **Queries.** Treescan matches on symbols alone, and a caller that needs more reads the nodes it gets back.
+- **Queries.** Treescan matches on symbols alone, and a caller that needs more reads the nodes it gets.
 - **Editing a tree.** Every `Scan` parses the whole source again, since treescan is for reading files once.
 - **Reading files.** The caller hands over the source as bytes.
 
@@ -184,7 +193,7 @@ These were left out on purpose:
 
 **`Scan` returns false.** The source has a syntax error, which treescan refuses, or the program was built without a C compiler or with `CGO_ENABLED=0`. It still compiles then, but parses nothing, and `Available` is false.
 
-**The nodes changed after another `Scan`.** They are valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
+**The nodes changed after another `Scan`.** They are valid only until the next `Scan` or `Close` on that parser, so make a copy of any node you still need after it.
 
 ## License
 
