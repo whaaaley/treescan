@@ -107,7 +107,7 @@ go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the ch
 Treescan's whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so treescan's `go.mod` never names them, and a program that uses treescan never downloads them.
 
-## Compared with other tools
+## Compared with others
 
 [Go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter), tree-sitter's own Go binding, and [gotreesitter](https://github.com/odvcencio/gotreesitter), a rewrite in Go, also parse with tree-sitter's grammars.
 The tests in `src/bench` try each row on the library it describes:
