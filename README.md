@@ -157,7 +157,7 @@ assets/
   results-memory.svg     the comparison's memory chart, drawn from results.json
   results-size.svg       the lines-of-code chart, written by scripts/loc.sh
 scripts/                 check, loc.sh, bench.sh, walk-share.sh and third-party.sh
-.github/workflows/       check.yaml runs the checks, and release.yaml releases main after
+.github/workflows/       the checks, the file names, and the release of main after them
 ```
 
 ## Testing instructions
@@ -175,6 +175,7 @@ scripts/check third-party  # that third_party/ is what pins.toml gives
 ```
 
 When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.5.0`.
 `test` builds again when `third_party/` changed, which a plain `go test` does not notice.
 `third-party` rewrites the folder from `pins.toml` and fails when anything changes.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
