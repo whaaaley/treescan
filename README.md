@@ -132,9 +132,7 @@ Choose go-tree-sitter for an editor, which needs queries and edits, and gotreesi
 ```
 treescan.go              re-exports src/scan at the import path github.com/whaaaley/treescan
 src/
-  scan/                  the package and its tests, with files for builds with and without cgo
-    scan.c               the walk, compiled in one file with the runtime
-    scan.h               its types, and the functions Go calls
+  scan/                  the package, with and without cgo, and the walk itself in scan.c
   bench/                 the comparison, a Go module: the harness, and a runner per library
 third_party/             tree-sitter's runtime at the version pins.toml pins, with its license
 docs/
@@ -202,9 +200,21 @@ These were left out on purpose:
 
 ## Common issues
 
-**`Scan` returns false.** The source has a syntax error, which treescan refuses, or the program was built without a C compiler or with `CGO_ENABLED=0`. `Available` is false then. Without a C compiler treescan itself still builds, but a program with a grammar in it doesn't.
+### Scan returns false
 
-**The nodes changed after another `Scan`.** They are valid only until the next `Scan` or `Close` on that parser, so make a copy of any node you still need after it.
+**Why:** The source has a syntax error, or the program was built without C, which `Available` says.
+
+**Fix:** Install a C compiler, and build with it:
+
+```sh
+CGO_ENABLED=1 go build ./...
+```
+
+### The nodes changed
+
+**Why:** They live in the parser, which uses their place again for the next `Scan` or `Close`.
+
+**Fix:** Copy each node you still need before you call either.
 
 ## License
 
