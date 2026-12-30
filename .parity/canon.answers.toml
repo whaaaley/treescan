@@ -383,20 +383,20 @@ why = "Canon's charts stay in its root until the user opens its locked scripts/c
 verdict = "project"
 behavior = "where scripts/loc.sh writes and checks the size chart"
 
-[[files."scripts/loc.sh".26826919623d]]
+[[files."scripts/loc.sh".3f0fdfd045cf]]
 why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
 verdict = "project"
-behavior = "where scripts/loc.sh writes and checks the size chart"
+behavior = "which folder holds the charts"
 
 [[files."scripts/loc.sh".834b27b6c39a]]
 why = "Line 3 is each repo's own settings line: treescan counts its Go and compares no other project."
 verdict = "project"
 behavior = "treescan charts only its own lines"
 
-[[files."scripts/loc.sh".be36bf30a843]]
+[[files."scripts/loc.sh".9fbf9b42c9e1]]
 why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
 verdict = "project"
-behavior = "where scripts/loc.sh writes and checks the size chart"
+behavior = "which folder holds the charts"
 [files."scripts/third-party.sh"]
 
 [[files."scripts/third-party.sh".file]]

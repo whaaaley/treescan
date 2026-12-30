@@ -3,25 +3,25 @@
 <text x="0" y="16" class="title">Time of treescan, go-tree-sitter and gotreesitter</text>
 <text x="720" y="16" text-anchor="end" class="label">Median of 15 runs, go1.27.4 on linux amd64</text>
 <text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>
-<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40000 calls</text>
+<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40,000 calls</text>
 <text x="0" y="98" class="heading">Time, in ms (shorter is faster)</text>
 <text x="0" y="117" class="label">treescan v0.3.44</text>
 <rect x="190" y="106" width="199.4" height="14" rx="3" class="ours"/>
 <text x="720" y="117" text-anchor="end" class="value">603.6 ms</text>
 <text x="0" y="139" class="label">go-tree-sitter v0.25.0</text>
 <rect x="190" y="128" width="420.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="139" text-anchor="end" class="value">1271.2 ms</text>
+<text x="720" y="139" text-anchor="end" class="value">1,271.2 ms</text>
 <text x="0" y="161" class="label">gotreesitter v0.59.0</text>
 <rect x="190" y="150" width="242.2" height="14" rx="3" class="theirs"/>
 <text x="720" y="161" text-anchor="end" class="value">733.2 ms</text>
-<text x="0" y="198" class="section">One generated Go file, 1.9 MB, 40000 calls</text>
+<text x="0" y="198" class="section">One generated Go file, 1.9 MB, 40,000 calls</text>
 <text x="0" y="222" class="heading">Time, in ms (shorter is faster)</text>
 <text x="0" y="241" class="label">treescan v0.3.44</text>
 <rect x="190" y="230" width="203.8" height="14" rx="3" class="ours"/>
 <text x="720" y="241" text-anchor="end" class="value">594.8 ms</text>
 <text x="0" y="263" class="label">go-tree-sitter v0.25.0</text>
 <rect x="190" y="252" width="420.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="263" text-anchor="end" class="value">1225.7 ms</text>
+<text x="720" y="263" text-anchor="end" class="value">1,225.7 ms</text>
 <text x="0" y="285" class="label">gotreesitter v0.59.0</text>
 <rect x="190" y="274" width="217.9" height="14" rx="3" class="theirs"/>
 <text x="720" y="285" text-anchor="end" class="value">635.8 ms</text>

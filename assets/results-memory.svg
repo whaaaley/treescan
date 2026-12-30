@@ -3,7 +3,7 @@
 <text x="0" y="16" class="title">Peak memory of treescan, go-tree-sitter and gotreesitter</text>
 <text x="720" y="16" text-anchor="end" class="label">Median of 15 runs, go1.27.4 on linux amd64</text>
 <text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>
-<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40000 calls</text>
+<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40,000 calls</text>
 <text x="0" y="98" class="heading">Peak memory, in MiB (shorter is less)</text>
 <text x="0" y="117" class="label">treescan v0.3.44</text>
 <rect x="190" y="106" width="183.0" height="14" rx="3" class="ours"/>
@@ -14,7 +14,7 @@
 <text x="0" y="161" class="label">gotreesitter v0.59.0</text>
 <rect x="190" y="150" width="420.0" height="14" rx="3" class="theirs"/>
 <text x="720" y="161" text-anchor="end" class="value">27.9 MiB</text>
-<text x="0" y="198" class="section">One generated Go file, 1.9 MB, 40000 calls</text>
+<text x="0" y="198" class="section">One generated Go file, 1.9 MB, 40,000 calls</text>
 <text x="0" y="222" class="heading">Peak memory, in MiB (shorter is less)</text>
 <text x="0" y="241" class="label">treescan v0.3.44</text>
 <rect x="190" y="230" width="199.9" height="14" rx="3" class="ours"/>

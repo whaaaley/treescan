@@ -106,7 +106,7 @@ Once a parser is warm, its hot paths make no Go heap allocation; the C runtime s
 
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
 
-`scripts/loc.sh` counts each library's lines of Go, program and tests apart, without blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
+`scripts/loc.sh` counts each library's lines of Go, without tests, blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
 Treescan's whole package stays small enough to read in one sitting.
 The competitors live only in `src/bench`, its own Go module, so treescan's `go.mod` never names them, and a program that uses treescan never downloads them.

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strconv"
@@ -289,7 +290,7 @@ func draw(out results, m metric) string {
 	y := 48
 	for _, w := range out.Workloads {
 		y += 26
-		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="section">%s, %.1f MB, %d calls</text>`, y, w.Name, float64(w.Bytes)/1e6, w.Rows[0].Calls))
+		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="section">%s</text>`, y, grouped(fmt.Sprintf("%s, %.1f MB, %d calls", w.Name, float64(w.Bytes)/1e6, w.Rows[0].Calls))))
 		y += 24
 		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="heading">%s</text>`, y, m.heading))
 		y += 8
@@ -305,7 +306,7 @@ func draw(out results, m metric) string {
 			lines = append(lines,
 				fmt.Sprintf(`<text x="0" y="%d" class="label">%s %s</text>`, y+11, r.Library, r.Version),
 				fmt.Sprintf(`<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" class="%s"/>`, barX+60, y, max(m.value(r)/longest*(barMax-60), 2.0), barH, cls),
-				fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%.1f %s</text>`, width, y+11, m.value(r), m.unit))
+				fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%s</text>`, width, y+11, grouped(fmt.Sprintf("%.1f %s", m.value(r), m.unit))))
 			y += rowStep
 		}
 	}
@@ -371,4 +372,15 @@ func busy(load float64, anyLoad bool) error {
 		return nil
 	}
 	return fmt.Errorf("compare: the one-minute load is %.2f, above %.1f, so other work would skew the timings; wait for a quiet machine, or set BENCH_ANY_LOAD=1 to run anyway", load, limit)
+}
+
+var long = regexp.MustCompile(`\d{4,}`)
+
+func grouped(text string) string {
+	return long.ReplaceAllStringFunc(text, func(n string) string {
+		for at := len(n) - 3; at > 0; at -= 3 {
+			n = n[:at] + "," + n[at:]
+		}
+		return n
+	})
 }

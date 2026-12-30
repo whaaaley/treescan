@@ -197,3 +197,11 @@ func TestQuotedKeepsEachWordWhole(t *testing.T) {
 		t.Fatalf("quoted gives %s, want %s", got, want)
 	}
 }
+
+func TestGrouped(t *testing.T) {
+	for text, want := range map[string]string{"999.9 ms": "999.9 ms", "2252.3 ms": "2,252.3 ms", "10007 files": "10,007 files", "1234567": "1,234,567", "10,000 files": "10,000 files"} {
+		if got := grouped(text); got != want {
+			t.Errorf("grouped(%q) is %q, want %q", text, got, want)
+		}
+	}
+}
