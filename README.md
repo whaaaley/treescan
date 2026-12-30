@@ -200,9 +200,19 @@ These were left out on purpose:
 
 ## Common issues
 
-### Scan returns false
+### Scan returns false for one source
 
-**Why:** The source has a syntax error, or the program was built without C, which `Available` says.
+**Why:** The source has a syntax error, or it is 4 GiB or longer.
+
+**Fix:** Mend the source, or skip it. For Go, this names the line:
+
+```sh
+gofmt -e main.go
+```
+
+### Scan returns false for all
+
+**Why:** The program was built without C, so `Available` returns false too.
 
 **Fix:** Install a C compiler, and build with it:
 
