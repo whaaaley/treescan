@@ -267,8 +267,8 @@ type metric struct {
 }
 
 var metrics = []metric{
-	{"results-time.svg", "Time of treescan, go-tree-sitter and gotreesitter", "Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
-	{"results-memory.svg", "Peak memory of treescan, go-tree-sitter and gotreesitter", "Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
+	{"assets/results-time.svg", "Time of treescan, go-tree-sitter and gotreesitter", "Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
+	{"assets/results-memory.svg", "Peak memory of treescan, go-tree-sitter and gotreesitter", "Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
 }
 
 func writeCharts(out results, dir string) {

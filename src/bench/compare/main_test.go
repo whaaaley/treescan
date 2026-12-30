@@ -151,11 +151,14 @@ func TestDrawWritesBothCharts(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "results.json"), text, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Mkdir(filepath.Join(dir, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	args := os.Args
 	t.Cleanup(func() { os.Args = args })
 	os.Args = []string{"compare", "--draw", dir}
 	main()
-	for file, want := range map[string]string{"results-time.svg": "2.0 ms", "results-memory.svg": "3.0 MiB"} {
+	for file, want := range map[string]string{"assets/results-time.svg": "2.0 ms", "assets/results-memory.svg": "3.0 MiB"} {
 		if chart, err := os.ReadFile(filepath.Join(dir, file)); err != nil || !strings.Contains(string(chart), want) {
 			t.Errorf("%s lacks %s: %v", file, want, err)
 		}

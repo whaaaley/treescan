@@ -86,9 +86,9 @@ It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 1
 
 ## Performance
 
-<img src="results-time.svg" width="100%" alt="Time of treescan, go-tree-sitter and gotreesitter to parse Go and collect every call">
+<img src="assets/results-time.svg" width="100%" alt="Time of treescan, go-tree-sitter and gotreesitter to parse Go and collect every call">
 
-<img src="results-memory.svg" width="100%" alt="Peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
+<img src="assets/results-memory.svg" width="100%" alt="Peak memory of treescan, go-tree-sitter and gotreesitter parsing Go and collecting every call">
 
 Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same number of calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go.
@@ -104,7 +104,7 @@ The numbers below were measured on Linux, on an x86-64 processor with 12 threads
 Once a parser is warm, its hot paths make no Go heap allocation; the C runtime still allocates each parsed tree.
 [Run the benchmarks](docs/run-the-benchmarks.md) explains how to run the benchmarks and compare again.
 
-<img src="results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
+<img src="assets/results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
 
 `scripts/loc.sh` counts each library's lines of Go, program and tests apart, without blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
@@ -152,9 +152,10 @@ CLAUDE.md                links to this README, for Claude Code
 countersign.toml         the checks and hooks only the maintainer may approve changes to
 .gitattributes           checks every text file out with LF line endings, on every platform
 results.json             the comparison's medians
-results-time.svg         the comparison's time chart, drawn from results.json
-results-memory.svg       the comparison's memory chart, drawn from results.json
-results-size.svg         the lines-of-code chart, written by scripts/loc.sh
+assets/
+  results-time.svg       the comparison's time chart, drawn from results.json
+  results-memory.svg     the comparison's memory chart, drawn from results.json
+  results-size.svg       the lines-of-code chart, written by scripts/loc.sh
 scripts/                 check, loc.sh, bench.sh, walk-share.sh and third-party.sh
 .github/workflows/       check.yaml runs the checks, and release.yaml releases main after
 ```
@@ -173,7 +174,7 @@ scripts/check chart        # that results.json measures the newest release tag a
 scripts/check third-party  # that third_party/ is what pins.toml gives
 ```
 
-When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
 `test` builds again when `third_party/` changed, which a plain `go test` does not notice.
 `third-party` rewrites the folder from `pins.toml` and fails when anything changes.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.

@@ -31,7 +31,7 @@ It runs the two benchmarks in 25 pairs on one core, since the share jumps betwee
 scripts/bench.sh
 ```
 
-This writes the numbers to `results.json`, and the charts to `results-time.svg` and `results-memory.svg`.
+This writes the numbers to `results.json`, and the charts to `assets/results-time.svg` and `assets/results-memory.svg`.
 
 - It needs [hyperfine](https://github.com/sharkdp/hyperfine) for the time, and GNU time for the peak memory.
 - It won't start while the computer is busy, with a load above 1.5 on Linux or above half the cores on macOS. Set `BENCH_ANY_LOAD=1` to run it anyway; `results.json` records the load.

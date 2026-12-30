@@ -248,16 +248,16 @@ scripts/check runs each check, scripts/bench.sh reruns the comparison, scripts/l
 
 [[rule]]
 title = "Root holds only treescan's allowed folders"
-paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks", "!.parity", "!.canon", "!.canon-shared"]
+paths = ["*", "!.github", "!docs", "!scripts", "!src", "!third_party", "!.hooks", "!.parity", "!.canon", "!.canon-shared", "!assets"]
 kind = "dir"
 forbidden = true
 why = """
-The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), .parity (what it compares with canon), .canon (these rules), .canon-shared (the canon rules shared word for word with the sibling projects), docs, scripts, src and third_party beside them.
+The root holds the package's own files, with .github, .hooks (the git hooks core.hooksPath points at), .parity (what it compares with canon), .canon (these rules), .canon-shared (the canon rules shared word for word with the sibling projects), assets, docs, scripts, src and third_party beside them.
 """
 
 [[rule]]
 title = "Root holds only treescan's allowed files"
-paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!README.md", "!SKILL.md", "!results.json", "!results-time.svg", "!results-memory.svg", "!results-size.svg", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes", "!countersign.toml"]
+paths = ["*", "!treescan.go", "!go.mod", "!go.sum", "!README.md", "!SKILL.md", "!results.json", "!AGENTS.md", "!CLAUDE.md", "!LICENSE", "!.gitignore", "!.gitattributes", "!countersign.toml"]
 kind = "file"
 forbidden = true
 why = """
@@ -431,7 +431,7 @@ claims = [
   { op = "contains", value = "found %d calls in %s, %s found %d" },
   { op = "contains", value = "exec.Command(\"hyperfine\", args...)" },
   { op = "contains", value = "replace github.com/whaaaley/treescan => ../.." },
-  { op = "contains", value = "<img src=\"results-time.svg\"" },
+  { op = "contains", value = "<img src=\"assets/results-time.svg\"" },
 ]
 why = """
 src/bench is its own Go module, so go-tree-sitter and gotreesitter never enter treescan's go.mod.
@@ -559,7 +559,7 @@ claims = [
 ]
 why = """
 Go's tools and reviewers treat a file whose header says Code generated ... DO NOT EDIT. as written by a program, and leave its edits to the next regeneration.
-treescan keeps no such file: what tools write for it, such as go.sum and results-size.svg, carries no marker and is checked by its own scripts, and every other file is edited by hand.
+treescan keeps no such file: what tools write for it, such as go.sum and assets/results-size.svg, carries no marker and is checked by its own scripts, and every other file is edited by hand.
 A generator added later writes into a folder of its own, named in this rule, so a marked file never sits beside handwritten ones.
 """
 

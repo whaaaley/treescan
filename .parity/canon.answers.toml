@@ -217,12 +217,12 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".50183b523365]]
+[[files."docs/run-the-benchmarks.md".39b0a2c6c957]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".851797d5bdd0]]
+[[files."docs/run-the-benchmarks.md".50183b523365]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -378,10 +378,25 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/loc.sh"]
 
+[[files."scripts/loc.sh".1fb852c07a79]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
+[[files."scripts/loc.sh".26826919623d]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
 [[files."scripts/loc.sh".834b27b6c39a]]
 why = "Line 3 is each repo's own settings line: treescan counts its Go and compares no other project."
 verdict = "project"
 behavior = "treescan charts only its own lines"
+
+[[files."scripts/loc.sh".be36bf30a843]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
 [files."scripts/third-party.sh"]
 
 [[files."scripts/third-party.sh".file]]
