@@ -136,11 +136,6 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/run-the-benchmarks.md".990d6e138106]]
-why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
-verdict = "project"
-behavior = "what each project's long-form docs say"
-
 [[files."docs/run-the-benchmarks.md".a9d2dcb3227d]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
@@ -157,6 +152,11 @@ verdict = "project"
 behavior = "what each project's long-form docs say"
 
 [[files."docs/run-the-benchmarks.md".d50bbf4b70be]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/run-the-benchmarks.md".da3d64a9a5bb]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
@@ -230,12 +230,12 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".5fddb6ce4342]]
+[[files."scripts/check".5b1bb69920d4]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".61f739d705f7]]
+[[files."scripts/check".5fddb6ce4342]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
@@ -250,12 +250,12 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".a3b96bec141c]]
+[[files."scripts/check".b065b70ed553]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".b065b70ed553]]
+[[files."scripts/check".b336341b8c84]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
@@ -287,25 +287,10 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".1fb852c07a79]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "where scripts/loc.sh writes and checks the size chart"
-
-[[files."scripts/loc.sh".3f0fdfd045cf]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"
-
 [[files."scripts/loc.sh".834b27b6c39a]]
 why = "Line 3 is each repo's own settings line: treescan counts its Go and compares no other project."
 verdict = "project"
 behavior = "treescan charts only its own lines"
-
-[[files."scripts/loc.sh".9fbf9b42c9e1]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"
 [files."scripts/third-party.sh"]
 
 [[files."scripts/third-party.sh".file]]

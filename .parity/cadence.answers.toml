@@ -6,6 +6,11 @@ why = "treescan is a library that builds with and without cgo, so its CI covers 
 verdict = "project"
 behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
 
+[[files.".github/workflows/check.yaml".274153b699a1]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
+
 [[files.".github/workflows/check.yaml".3e9069356275]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
@@ -21,22 +26,12 @@ why = "treescan is a library that builds with and without cgo, so its CI covers 
 verdict = "project"
 behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
 
-[[files.".github/workflows/check.yaml".6f3b1679a6ac]]
-why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
-verdict = "project"
-behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
-
 [[files.".github/workflows/check.yaml".73cc3af82451]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
 behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
 
 [[files.".github/workflows/check.yaml".76ead5a69bda]]
-why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
-verdict = "project"
-behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
-
-[[files.".github/workflows/check.yaml".ab08e42310bb]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
 behavior = "treescan's CI checks cgo and plain builds, coverage and third-party sources on three systems"
@@ -190,7 +185,12 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
-[[files."scripts/check".41541e376453]]
+[[files."scripts/check".35107b1f1123]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs treescan's own lint, test and rule checks"
+
+[[files."scripts/check".907b95e6cb03]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
@@ -201,16 +201,6 @@ verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
 
 [[files."scripts/check".c37fcd9af8f8]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs treescan's own lint, test and rule checks"
-
-[[files."scripts/check".e091d7ab73cb]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs treescan's own lint, test and rule checks"
-
-[[files."scripts/check".f9573db31955]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs treescan's own lint, test and rule checks"
