@@ -205,3 +205,32 @@ func TestGrouped(t *testing.T) {
 		}
 	}
 }
+func TestSameCallsNamesTheLibraryThatFoundAnotherCount(t *testing.T) {
+	if err := sameCalls("one file", []int{3, 3, 3}); err != nil {
+		t.Fatal(err)
+	}
+	err := sameCalls("one file", []int{3, 3, 2})
+	if err == nil || err.Error() != "compare: gotreesitter found 2 calls in one file, treescan found 3" {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestCleanCommitRefusesARunnerFromAnUnknownOrChangedTree(t *testing.T) {
+	commit, err := cleanCommit(map[string]string{"vcs.revision": "abc", "vcs.modified": "false"})
+	if err != nil || commit != "abc" {
+		t.Fatalf("got %q, %v", commit, err)
+	}
+	for _, settings := range []map[string]string{{}, {"vcs.revision": "abc", "vcs.modified": "true"}, {"vcs.modified": "false"}} {
+		if _, err := cleanCommit(settings); err == nil || !strings.Contains(err.Error(), "not built from a clean commit") {
+			t.Errorf("%v: got %v", settings, err)
+		}
+	}
+}
+
+func TestLoadOfReadsLinuxAndMac(t *testing.T) {
+	for text, want := range map[string]float64{"1.25 0.9 0.8 1/200 77\n": 1.25, "{ 2.50 1.00 0.90 }\n": 2.5, "": 0, "none": 0} {
+		if got := loadOf([]byte(text)); got != want {
+			t.Errorf("%q: got %v, want %v", text, got, want)
+		}
+	}
+}
