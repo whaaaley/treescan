@@ -4,11 +4,13 @@ import (
 	"debug/buildinfo"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var loadavgPath = "/proc/loadavg"
@@ -59,13 +61,42 @@ func writeLarge(dir string, funcs int) error {
 	return os.WriteFile(filepath.Join(dir, "large.go"), []byte(largeFile(funcs)), 0o644)
 }
 
-func writeCharts(out results, dir string) error {
-	for _, m := range metrics {
-		if err := os.WriteFile(filepath.Join(dir, m.file), []byte(draw(out, m)), 0o644); err != nil {
-			return err
-		}
+func fillCharts(dir string) error {
+	text, err := os.ReadFile("results.json")
+	if err != nil {
+		return err
 	}
-	return nil
+	out, err := decode(text)
+	if err != nil {
+		return err
+	}
+	cpuinfo, err := os.ReadFile("/proc/cpuinfo")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	charts, err := os.ReadFile("charts.json")
+	if err != nil {
+		return err
+	}
+	charts, err = fill(charts, out, time.Now().Format(time.DateOnly), processor(string(cpuinfo))+", "+out.Platform+" "+out.Arch)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile("charts.json", charts, 0o644); err != nil {
+		return err
+	}
+	return writeForStave(dir, out)
+}
+
+func writeForStave(dir string, out results) error {
+	times, err := timesOf(out)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "times.json"), times, 0o644); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "peaks.txt"), []byte(peaksOf(out)), 0o644)
 }
 
 func filesIn(dir string) (count, size int, err error) {

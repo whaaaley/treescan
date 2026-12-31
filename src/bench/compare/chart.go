@@ -1,64 +1,102 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"regexp"
+	"slices"
 	"strings"
 )
 
-type metric struct {
-	file, title, heading, unit string
-	value                      func(row) float64
-}
+var chartFiles = []string{"assets/results-time.svg", "assets/results-memory.svg"}
 
-var metrics = []metric{
-	{"assets/results-time.svg", "Time of treescan, go-tree-sitter and gotreesitter", "Time, in ms (shorter is faster)", "ms", func(r row) float64 { return r.Time.Median }},
-	{"assets/results-memory.svg", "Peak memory of treescan, go-tree-sitter and gotreesitter", "Peak memory, in MiB (shorter is less)", "MiB", func(r row) float64 { return r.Memory.Median }},
-}
-
-func draw(out results, m metric) string {
-	const width, barX, barMax, barH, rowStep = 720, 130, 480.0, 14, 22
-	subtitle := fmt.Sprintf("Median of %d runs, %s on %s %s", out.Runs, out.Go, out.Platform, out.Arch)
-	lines := []string{
-		`<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>`,
-		fmt.Sprintf(`<text x="0" y="16" class="title">%s</text>`, m.title),
-		fmt.Sprintf(`<text x="%d" y="16" text-anchor="end" class="label">%s</text>`, width, subtitle),
-		`<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>`,
+func fill(text []byte, out results, date, computer string) ([]byte, error) {
+	var file struct {
+		Version int              `json:"version"`
+		Charts  []map[string]any `json:"charts"`
 	}
-	y := 48
-	for _, w := range out.Workloads {
-		y += 26
-		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="section">%s</text>`, y, grouped(fmt.Sprintf("%s, %.1f MB, %d calls", w.Name, float64(w.Bytes)/1e6, w.Rows[0].Calls))))
-		y += 24
-		lines = append(lines, fmt.Sprintf(`<text x="0" y="%d" class="heading">%s</text>`, y, m.heading))
-		y += 8
-		longest := 0.0
-		for _, r := range w.Rows {
-			longest = max(longest, m.value(r))
+	if err := json.Unmarshal(text, &file); err != nil {
+		return nil, err
+	}
+	found := 0
+	for _, chart := range file.Charts {
+		name, _ := chart["file"].(string)
+		if !slices.Contains(chartFiles, name) {
+			continue
 		}
-		for _, r := range w.Rows {
-			cls := "theirs"
-			if r.Library == "treescan" {
-				cls = "ours"
+		found++
+		chart["date"], chart["computer"] = date, computer
+		groups, _ := chart["groups"].([]any)
+		if len(groups) != len(out.Workloads) {
+			return nil, fmt.Errorf("charts.json, %s: %d groups for %d workloads", name, len(groups), len(out.Workloads))
+		}
+		for i, w := range out.Workloads {
+			if err := versions(groups[i], i, w.Rows); err != nil {
+				return nil, fmt.Errorf("charts.json, %s: %w", name, err)
 			}
-			lines = append(lines,
-				fmt.Sprintf(`<text x="0" y="%d" class="label">%s %s</text>`, y+11, r.Library, r.Version),
-				fmt.Sprintf(`<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" class="%s"/>`, barX+60, y, max(m.value(r)/longest*(barMax-60), 2.0), barH, cls),
-				fmt.Sprintf(`<text x="%d" y="%d" text-anchor="end" class="value">%s</text>`, width, y+11, grouped(fmt.Sprintf("%.1f %s", m.value(r), m.unit))))
-			y += rowStep
 		}
 	}
-	head := fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s. %s">`, width, y+10, m.title, subtitle)
-	return strings.Join(append(append([]string{head}, lines...), "</svg>", ""), "\n")
+	if found != len(chartFiles) {
+		return nil, fmt.Errorf("charts.json has %d of the charts %s", found, strings.Join(chartFiles, ", "))
+	}
+	return json.Marshal(file)
 }
 
-var long = regexp.MustCompile(`\d{4,}`)
-
-func grouped(text string) string {
-	return long.ReplaceAllStringFunc(text, func(n string) string {
-		for at := len(n) - 3; at > 0; at -= 3 {
-			n = n[:at] + "," + n[at:]
+func versions(group any, workload int, rows []row) error {
+	fields, _ := group.(map[string]any)
+	bars, _ := fields["rows"].([]any)
+	for _, r := range rows {
+		at := slices.IndexFunc(bars, func(bar any) bool {
+			fields, _ := bar.(map[string]any)
+			return fields["measured"] == measured(workload, r)
+		})
+		if at < 0 {
+			return fmt.Errorf("no row has %q as measured", measured(workload, r))
 		}
-		return n
-	})
+		bars[at].(map[string]any)["version"] = r.Version
+	}
+	return nil
+}
+
+func measured(workload int, r row) string {
+	return fmt.Sprintf("%d %s", workload+1, r.Library)
+}
+
+func timesOf(out results) ([]byte, error) {
+	type timed struct {
+		Command string  `json:"command"`
+		Median  float64 `json:"median"`
+		Min     float64 `json:"min"`
+		Max     float64 `json:"max"`
+	}
+	var all []timed
+	for i, w := range out.Workloads {
+		for _, r := range w.Rows {
+			all = append(all, timed{measured(i, r), r.Time.Median / 1000, r.Time.Min / 1000, r.Time.Max / 1000})
+		}
+	}
+	return json.Marshal(map[string]any{"results": all})
+}
+
+func peaksOf(out results) string {
+	var lines strings.Builder
+	for i, w := range out.Workloads {
+		for _, r := range w.Rows {
+			for _, mib := range []float64{r.Memory.Min, r.Memory.Median, r.Memory.Max} {
+				fmt.Fprintf(&lines, "Command being timed: %q\nMaximum resident set size (kbytes): %.0f\n", measured(i, r), mib*1024)
+			}
+		}
+	}
+	return lines.String()
+}
+
+func processor(cpuinfo string) string {
+	for line := range strings.Lines(cpuinfo) {
+		key, name, _ := strings.Cut(line, ":")
+		if strings.TrimSpace(key) != "model name" {
+			continue
+		}
+		name, _, _ = strings.Cut(strings.NewReplacer("Intel(R) ", "", "(R)", "", "(TM)", "").Replace(name), " CPU")
+		return strings.TrimSpace(name)
+	}
+	return "unknown processor"
 }

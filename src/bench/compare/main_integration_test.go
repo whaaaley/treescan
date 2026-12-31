@@ -141,26 +141,26 @@ func TestLibrariesWithoutCgo(t *testing.T) {
 	}
 }
 
-func TestDrawWritesBothCharts(t *testing.T) {
+func TestFillPutsTheResultsBesideTheCharts(t *testing.T) {
 	dir := t.TempDir()
-	rows := []row{{Library: "treescan", Version: "v1", Time: spread{Median: 2}, Memory: spread{Median: 3}}}
-	text, err := json.Marshal(results{Workloads: []workload{{Name: "w", Rows: rows}}})
+	t.Chdir(dir)
+	rows := []row{{Library: "treescan", Version: "v2", Time: spread{1, 2, 3}, Memory: spread{2, 3, 4}}}
+	text, err := json.Marshal(results{Platform: "linux", Arch: "amd64", Workloads: []workload{{Name: "w", Rows: rows}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "results.json"), text, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Mkdir(filepath.Join(dir, "assets"), 0o755); err != nil {
-		t.Fatal(err)
+	for name, text := range map[string]string{"results.json": string(text), "charts.json": chartsWith(1, []string{"treescan"})} {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
 	args := os.Args
 	t.Cleanup(func() { os.Args = args })
-	os.Args = []string{"compare", "--draw", dir}
+	os.Args = []string{"compare", "--fill", dir}
 	main()
-	for file, want := range map[string]string{"assets/results-time.svg": "2.0 ms", "assets/results-memory.svg": "3.0 MiB"} {
-		if chart, err := os.ReadFile(filepath.Join(dir, file)); err != nil || !strings.Contains(string(chart), want) {
-			t.Errorf("%s lacks %s: %v", file, want, err)
+	for file, want := range map[string]string{"times.json": `"command":"1 treescan","median":0.002,"min":0.001,"max":0.003`, "peaks.txt": "\"1 treescan\"\nMaximum resident set size (kbytes): 3072\n", "charts.json": `"version":"v2"`} {
+		if text, err := os.ReadFile(file); err != nil || !strings.Contains(string(text), want) {
+			t.Errorf("%s lacks %s: %v\n%s", file, want, err, text)
 		}
 	}
 }
@@ -198,13 +198,6 @@ func TestQuotedKeepsEachWordWhole(t *testing.T) {
 	}
 }
 
-func TestGrouped(t *testing.T) {
-	for text, want := range map[string]string{"999.9 ms": "999.9 ms", "2252.3 ms": "2,252.3 ms", "10007 files": "10,007 files", "1234567": "1,234,567", "10,000 files": "10,000 files"} {
-		if got := grouped(text); got != want {
-			t.Errorf("grouped(%q) is %q, want %q", text, got, want)
-		}
-	}
-}
 func TestSameCallsNamesTheLibraryThatFoundAnotherCount(t *testing.T) {
 	if err := sameCalls("one file", []int{3, 3, 3}); err != nil {
 		t.Fatal(err)
@@ -231,6 +224,50 @@ func TestLoadOfReadsLinuxAndMac(t *testing.T) {
 	for text, want := range map[string]float64{"1.25 0.9 0.8 1/200 77\n": 1.25, "{ 2.50 1.00 0.90 }\n": 2.5, "": 0, "none": 0} {
 		if got := loadOf([]byte(text)); got != want {
 			t.Errorf("%q: got %v, want %v", text, got, want)
+		}
+	}
+}
+
+func chartsWith(groups int, names []string) string {
+	var all []string
+	for i := range groups {
+		var rows []string
+		for _, name := range names {
+			rows = append(rows, fmt.Sprintf(`{"name":%q,"value":1,"measured":"%d %s"}`, name, i+1, name))
+		}
+		all = append(all, `{"title":"w","rows":[`+strings.Join(rows, ",")+`]}`)
+	}
+	var charts []string
+	for _, file := range chartFiles {
+		charts = append(charts, fmt.Sprintf(`{"file":%q,"title":"T","groups":[%s]}`, file, strings.Join(all, ",")))
+	}
+	return `{"version":1,"charts":[` + strings.Join(charts, ",") + `]}`
+}
+
+func TestFillRefusesWhatItCannotPlace(t *testing.T) {
+	out := results{Workloads: []workload{{Name: "w", Rows: []row{{Library: "treescan", Version: "v2"}}}}}
+	for _, test := range []struct{ name, text, want string }{
+		{"a chart that is not there", `{"version":1,"charts":[]}`, "charts.json has 0 of the charts"},
+		{"a workload too few", chartsWith(2, []string{"treescan"}), "2 groups for 1 workloads"},
+		{"a tool without a row", chartsWith(1, []string{"other"}), `no row has "1 treescan" as measured`},
+		{"a file that is no JSON", "{", "unexpected end"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := fill([]byte(test.text), out, "2026-12-31", "a computer"); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("got the error %v, want %s", err, test.want)
+			}
+		})
+	}
+}
+
+func TestProcessorIsNamedShort(t *testing.T) {
+	for _, test := range []struct{ text, want string }{
+		{"processor\t: 0\nmodel name\t: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz\n", "Core i7-8700K"},
+		{"model name\t: AMD Ryzen 9 7950X\n", "AMD Ryzen 9 7950X"},
+		{"", "unknown processor"},
+	} {
+		if got := processor(test.text); got != test.want {
+			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}
 }

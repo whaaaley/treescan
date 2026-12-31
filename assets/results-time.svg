@@ -1,28 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 306" role="img" aria-label="Time of treescan, go-tree-sitter and gotreesitter. Median of 15 runs, go1.27.4 on linux amd64">
-<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
-<text x="0" y="16" class="title">Time of treescan, go-tree-sitter and gotreesitter</text>
-<text x="720" y="16" text-anchor="end" class="label">Median of 15 runs, go1.27.4 on linux amd64</text>
-<text x="0" y="40" class="label">Each parses every file and collects every call_expression; all three find the same number of calls.</text>
-<text x="0" y="74" class="section">10,000 generated Go files, 1.7 MB, 40,000 calls</text>
-<text x="0" y="98" class="heading">Time, in ms (shorter is faster)</text>
-<text x="0" y="117" class="label">treescan v0.3.44</text>
-<rect x="190" y="106" width="199.4" height="14" rx="3" class="ours"/>
-<text x="720" y="117" text-anchor="end" class="value">603.6 ms</text>
-<text x="0" y="139" class="label">go-tree-sitter v0.25.0</text>
-<rect x="190" y="128" width="420.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="139" text-anchor="end" class="value">1,271.2 ms</text>
-<text x="0" y="161" class="label">gotreesitter v0.59.0</text>
-<rect x="190" y="150" width="242.2" height="14" rx="3" class="theirs"/>
-<text x="720" y="161" text-anchor="end" class="value">733.2 ms</text>
-<text x="0" y="198" class="section">One generated Go file, 1.9 MB, 40,000 calls</text>
-<text x="0" y="222" class="heading">Time, in ms (shorter is faster)</text>
-<text x="0" y="241" class="label">treescan v0.3.44</text>
-<rect x="190" y="230" width="203.8" height="14" rx="3" class="ours"/>
-<text x="720" y="241" text-anchor="end" class="value">594.8 ms</text>
-<text x="0" y="263" class="label">go-tree-sitter v0.25.0</text>
-<rect x="190" y="252" width="420.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="263" text-anchor="end" class="value">1,225.7 ms</text>
-<text x="0" y="285" class="label">gotreesitter v0.59.0</text>
-<rect x="190" y="274" width="217.9" height="14" rx="3" class="theirs"/>
-<text x="720" y="285" text-anchor="end" class="value">635.8 ms</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="218" role="img" aria-label="Time to parse and find every call, median: 10,000 generated Go files: treescan v0.3.44 604 ms, go-tree-sitter v0.25.0 1,271 ms, gotreesitter v0.59.0 733 ms; One generated Go file: treescan v0.3.44 595 ms, go-tree-sitter v0.25.0 1,226 ms, gotreesitter v0.59.0 636 ms">
+<style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">Time to parse and find every call, median</text>
+<text x="0" y="40" class="group">10,000 generated Go files</text>
+<text x="0" y="64" class="label">treescan v0.3.44</text>
+<text x="100%" y="64" text-anchor="end" class="value">604 ms</text>
+<text x="0" y="86" class="label">go-tree-sitter v0.25.0</text>
+<text x="100%" y="86" text-anchor="end" class="value">1,271 ms</text>
+<text x="0" y="108" class="label">gotreesitter v0.59.0</text>
+<text x="100%" y="108" text-anchor="end" class="value">733 ms</text>
+<text x="0" y="144" class="group">One generated Go file</text>
+<text x="0" y="168" class="label">treescan v0.3.44</text>
+<text x="100%" y="168" text-anchor="end" class="value">595 ms</text>
+<text x="0" y="190" class="label">go-tree-sitter v0.25.0</text>
+<text x="100%" y="190" text-anchor="end" class="value">1,226 ms</text>
+<text x="0" y="212" class="label">gotreesitter v0.59.0</text>
+<text x="100%" y="212" text-anchor="end" class="value">636 ms</text>
+<rect x="177" y="53" height="14" rx="3" class="ours" style="width:calc(47.480% - 118.22px)"/>
+<rect x="177" y="75" height="14" rx="3" class="theirs" style="width:calc(100.000% - 249.00px)"/>
+<rect x="177" y="97" height="14" rx="3" class="theirs" style="width:calc(57.676% - 143.61px)"/>
+<rect x="177" y="157" height="14" rx="3" class="ours" style="width:calc(48.532% - 120.85px)"/>
+<rect x="177" y="179" height="14" rx="3" class="theirs" style="width:calc(100.000% - 249.00px)"/>
+<rect x="177" y="201" height="14" rx="3" class="theirs" style="width:calc(51.874% - 129.17px)"/>
 </svg>

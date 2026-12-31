@@ -31,15 +31,14 @@ It runs the two benchmarks in 25 pairs on one core, since the share jumps betwee
 scripts/bench.sh
 ```
 
-This writes the numbers to `results.json`, and the charts to `assets/results-time.svg` and `assets/results-memory.svg`.
+This writes the numbers to `results.json` and `charts.json`, and has [stave](https://github.com/whaaaley/stave) draw `assets/results-time.svg` and `assets/results-memory.svg` from them.
 
 - It needs [hyperfine](https://github.com/sharkdp/hyperfine) for the time, and GNU time for the peak memory.
-- It won't start while the computer is busy, with a load above 1.5 on Linux or above half the cores on macOS. Set `BENCH_ANY_LOAD=1` to run it anyway; `results.json` records the load.
+- It won't start while the computer is busy, with a load above 1.5 on Linux or above half the cores on macOS. Set `BENCH_ANY_LOAD=1` to run it anyway.
 - On Linux, read a gap of 2 MiB or less in memory as none. One huge page more or less moves a peak that much.
 
 To draw the charts again without measuring:
 
 ```sh
-cd src/bench
-go run ./compare --draw ../..
+stave draw
 ```

@@ -94,7 +94,7 @@ Each library parses every file and collects every `call_expression`, and the har
 go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
 Treescan parses and walks in C, and hands back only the calls.
-The numbers below were measured on Linux, on an x86-64 processor with 12 threads.
+The numbers below were measured on Linux, on an x86-64 processor with 12 threads, as the median of 15 runs of treescan v0.3.44, built with Go 1.27.4.
 
 - 10,000 generated Go files: treescan took 0.60 s, go-tree-sitter 1.27 s and gotreesitter 0.73 s.
   Treescan peaked at 12.1 MiB, against 12.7 and 27.9.
@@ -106,9 +106,10 @@ Once a parser is warm, its hot paths make no Go heap allocation; the C runtime s
 
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of treescan, go-tree-sitter and gotreesitter">
 
-`scripts/loc.sh` counts each library's lines of Go, without tests, blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
+The chart counts each library's lines of Go, without tests, blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
 Treescan's whole package stays small enough to read in one sitting.
+[Stave](https://github.com/whaaaley/stave) draws the charts from `charts.json`, and `stave count` counts the lines again.
 The competitors live only in `src/bench`, its own Go module, so treescan's `go.mod` never names them, and a program that uses treescan never downloads them.
 
 ## Compared with others
@@ -149,12 +150,13 @@ CLAUDE.md                links to this README, for Claude Code
 .parity/                 which files treescan keeps in step with its sibling projects
 countersign.toml         the checks and hooks only the maintainer may approve changes to
 .gitattributes           checks every text file out with LF line endings, on every platform
-results.json             the comparison's medians
+results.json             what the comparison measured, and at which commit
+charts.json              the numbers behind each chart, from which stave draws it
 assets/
-  results-time.svg       the comparison's time chart, drawn from results.json
-  results-memory.svg     the comparison's memory chart, drawn from results.json
-  results-size.svg       the lines-of-code chart, written by scripts/loc.sh
-scripts/                 check, loc.sh, bench.sh, walk-share.sh and third-party.sh
+  results-time.svg       the comparison's time chart
+  results-memory.svg     the comparison's memory chart
+  results-size.svg       the lines-of-code chart
+scripts/                 check, bench.sh, walk-share.sh and third-party.sh
 .github/workflows/       the checks, and the release of main after them
 ```
 
@@ -163,7 +165,7 @@ scripts/                 check, loc.sh, bench.sh, walk-share.sh and third-party.
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint         # gofmt, go vet, exhaustive, dogtag, and the size chart
+scripts/check lint         # gofmt, go vet, exhaustive, dogtag, and the charts
 scripts/check test         # go test ./...
 scripts/check coverage     # that every statement is covered
 scripts/check decisions    # canon's rules in .canon/
@@ -172,7 +174,7 @@ scripts/check chart        # that results.json measures the newest release tag a
 scripts/check third-party  # that third_party/ is what pins.toml gives
 ```
 
-When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 `test` builds again when `third_party/` changed, which a plain `go test` does not notice.
 `third-party` rewrites the folder from `pins.toml` and fails when anything changes.

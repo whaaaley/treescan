@@ -10,12 +10,8 @@ import (
 )
 
 func main() {
-	if len(os.Args) == 3 && os.Args[1] == "--draw" {
-		text, err := os.ReadFile(filepath.Join(os.Args[2], "results.json"))
-		must(err)
-		var out results
-		must(json.Unmarshal(text, &out))
-		must(writeCharts(out, os.Args[2]))
+	if len(os.Args) == 3 && os.Args[1] == "--fill" {
+		must(fillCharts(os.Args[2]))
 		return
 	}
 	if len(os.Args) != 4 {
@@ -48,8 +44,7 @@ func main() {
 	text, err := json.MarshalIndent(out, "", "  ")
 	must(err)
 	must(os.WriteFile(filepath.Join(os.Args[2], "results.json"), append(text, '\n'), 0o644))
-	must(writeCharts(out, os.Args[2]))
-	fmt.Println("wrote results.json and its two charts")
+	fmt.Println("wrote results.json")
 }
 
 func must(err error) {

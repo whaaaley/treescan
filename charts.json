@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "file": "assets/results-time.svg",
+      "title": "Time to parse and find every call, median",
+      "unit": "ms",
+      "date": "2026-12-29",
+      "computer": "Core i7-8700K, linux amd64",
+      "groups": [
+        {
+          "title": "10,000 generated Go files",
+          "rows": [
+            {"name": "treescan", "version": "v0.3.44", "value": 603.578, "low": 587.319, "high": 631.262, "ours": true, "measured": "1 treescan"},
+            {"name": "go-tree-sitter", "version": "v0.25.0", "value": 1271.234, "low": 1231.488, "high": 1323.066, "measured": "1 go-tree-sitter"},
+            {"name": "gotreesitter", "version": "v0.59.0", "value": 733.194, "low": 721.807, "high": 753.514, "measured": "1 gotreesitter"}
+          ]
+        },
+        {
+          "title": "One generated Go file",
+          "rows": [
+            {"name": "treescan", "version": "v0.3.44", "value": 594.839, "low": 575.844, "high": 652.198, "ours": true, "measured": "2 treescan"},
+            {"name": "go-tree-sitter", "version": "v0.25.0", "value": 1225.66, "low": 1213.698, "high": 1313.36, "measured": "2 go-tree-sitter"},
+            {"name": "gotreesitter", "version": "v0.59.0", "value": 635.795, "low": 623.618, "high": 698.432, "measured": "2 gotreesitter"}
+          ]
+        }
+      ]
+    },
+
+    {
+      "file": "assets/results-memory.svg",
+      "title": "Peak memory, median",
+      "unit": "MiB",
+      "date": "2026-12-29",
+      "computer": "Core i7-8700K, linux amd64",
+      "groups": [
+        {
+          "title": "10,000 generated Go files",
+          "rows": [
+            {"name": "treescan", "version": "v0.3.44", "value": 12.148, "low": 10.133, "high": 12.355, "ours": true, "measured": "1 treescan"},
+            {"name": "go-tree-sitter", "version": "v0.25.0", "value": 12.688, "low": 10.605, "high": 12.957, "measured": "1 go-tree-sitter"},
+            {"name": "gotreesitter", "version": "v0.59.0", "value": 27.883, "low": 25.988, "high": 28.645, "measured": "1 gotreesitter"}
+          ]
+        },
+        {
+          "title": "One generated Go file",
+          "rows": [
+            {"name": "treescan", "version": "v0.3.44", "value": 111.098, "low": 108.887, "high": 112.602, "ours": true, "measured": "2 treescan"},
+            {"name": "go-tree-sitter", "version": "v0.25.0", "value": 109.355, "low": 109.094, "high": 111.496, "measured": "2 go-tree-sitter"},
+            {"name": "gotreesitter", "version": "v0.59.0", "value": 233.473, "low": 232.629, "high": 235.492, "measured": "2 gotreesitter"}
+          ]
+        }
+      ]
+    },
+
+    {
+      "file": "assets/results-size.svg",
+      "title": "Lines of code",
+      "unit": "lines",
+      "date": "2026-12-31",
+      "rows": [
+        {"name": "treescan", "value": 845, "ours": true, "count": {"files": ["*.go"]}},
+        {"name": "go-tree-sitter", "version": "v0.24.0", "value": 1733, "count": {"files": ["*.go"], "repository": "https://github.com/tree-sitter/go-tree-sitter"}},
+        {"name": "gotreesitter", "version": "v0.59.0", "value": 271999, "count": {"files": ["*.go"], "repository": "https://github.com/odvcencio/gotreesitter"}}
+      ]
+    }
+  ]
+}

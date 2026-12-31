@@ -58,6 +58,12 @@ type load struct {
 	After  float64 `json:"after"`
 }
 
+func decode(text []byte) (results, error) {
+	var out results
+	err := json.Unmarshal(text, &out)
+	return out, err
+}
+
 func milliseconds(text []byte) ([][]float64, error) {
 	var timed struct {
 		Results []struct {
