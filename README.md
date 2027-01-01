@@ -55,7 +55,9 @@ It prints `13 true`.
 ## Background
 
 Tree-sitter is written in C, and each call from Go into C costs far more than a call within Go.
+
 A program that walks a parsed tree from Go pays that cost at every node, which on many files takes longer than the parsing.
+
 Treescan walks the tree in C and crosses once for each file, with the nodes the caller asked for.
 
 ## Usage
@@ -65,8 +67,10 @@ Treescan walks the tree in C and crosses once for each file, with the nodes the 
 `roots` marks each symbol whose subtrees `Scan` copies out, and `descend` marks each symbol whose subtrees can hold one.
 Both hold one entry for each of the language's `Symbols()`, or both are nil to copy the whole tree.
 With cgo, any other length panics.
+
 Each `Node` holds its symbol, its byte range, and whether it is named or extra, tree-sitter's word for a node such as a comment that can appear anywhere.
 It also holds `Next`, the index just past its own subtree, so a caller can step from one root to the next.
+
 A root inside another root is copied once, as part of the outer one: step through every node to find it.
 The nodes stay valid only until the next `Scan` or `Close` on that parser, so copy any you keep.
 `Scan` on a closed parser panics.
@@ -76,6 +80,7 @@ The nodes stay valid only until the next `Scan` or `Close` on that parser, so co
 ## What it does
 
 Treescan compiles the runtime in one C file together with its own walk over each tree, so the compiler can inline the runtime's calls.
+
 It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 13 to 15, such as the one a grammar's Go module returns from `Language()`, so a new language needs nothing changed in treescan itself, only its grammar's module.
 
 - `Load` reads a grammar once, and the language it returns serves any number of parsers.
@@ -93,6 +98,7 @@ It reads any grammar's `TSLanguage` pointer built for tree-sitter ABI versions 1
 Each library parses every file and collects every `call_expression`, and the harness checks that all three find the same number of calls.
 go-tree-sitter parses, then walks each tree with its cursor from Go.
 gotreesitter parses and walks in pure Go.
+
 Treescan parses and walks in C, and hands back only the calls.
 The numbers below were measured on Linux, on an x86-64 processor with 12 threads, as the median of 15 runs of treescan v0.3.44, built with Go 1.27.4.
 
@@ -108,6 +114,7 @@ Once a parser is warm, its hot paths make no Go heap allocation; the C runtime s
 
 The chart counts each library's lines of Go, without tests, blanks, comments or generated code; the C runtime treescan and go-tree-sitter share is left out.
 go-tree-sitter's repository has no tag for v0.25.0, the version timed, so the chart counts v0.24.0.
+
 Treescan's whole package stays small enough to read in one sitting.
 [Stave](https://github.com/whaaaley/stave) draws the charts from `charts.json`, and `stave count` counts the lines again.
 The competitors live only in `src/bench`, its own Go module, so treescan's `go.mod` never names them, and a program that uses treescan never downloads them.
@@ -176,6 +183,7 @@ scripts/check third-party  # that third_party/ is what pins.toml gives
 
 When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
+
 `test` builds again when `third_party/` changed, which a plain `go test` does not notice.
 `third-party` rewrites the folder from `pins.toml` and fails when anything changes.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
@@ -184,7 +192,9 @@ A GitHub page passes with a description of 115 to 140 characters, a website, at 
 
 `.github/workflows/release.yaml` runs [cadence](https://github.com/whaaaley/cadence), at the version it pins, once the checks pass.
 The checks include `scripts/check chart`, which stops the release when `results.json` names no release, or another commit than its tag's.
+
 It cannot ask for the newest release there, since CI never reruns the benchmark: the chart is remeasured on a machine after a release, where the check does ask for the newest.
+
 Cadence numbers the release from the Conventional Commits since the newest one, where before 1.0.0 a `feat` or a breaking change raises the minor version and anything else the patch, and tags that very commit.
 
 ## Code style
